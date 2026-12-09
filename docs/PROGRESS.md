@@ -3,14 +3,15 @@
 Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste ou navegador).
 
 ## Frente 1 — Identidade + PWA
-- [ ] Marca (nome, logo SVG, ícones PWA) e paleta dark-first
-- [ ] Tokens + fontes + componentes adaptados
-- [ ] Shell mobile: barra de abas, FAB, lançamento rápido
-- [ ] Manifest + service worker (precache do app, cache da API para leitura offline)
-- [ ] Fila offline de lançamentos com chave de idempotência (backend `client_id`)
-- [ ] Web Share Target (abre a importação)
-- [ ] Limpeza de cache ao sair (privacidade)
-- [ ] Verificação: Lighthouse PWA/a11y, celular, offline
+- [x] Marca (nome, logo SVG, ícones PWA) e paleta dark-first
+- [x] Tokens + fontes + componentes adaptados
+- [x] Shell mobile: barra de abas, FAB, lançamento rápido
+- [x] Manifest + service worker (precache do app, cache da API para leitura offline)
+- [x] Fila offline de lançamentos com chave de idempotência (backend `client_id`)
+- [x] Web Share Target (abre a importação)
+- [x] Limpeza de cache ao sair (privacidade)
+- [x] Verificação no Chrome: 390px sem rolagem horizontal; backend parado → Visão geral abre do cache; lançamento offline enviado 1 vez; POST simulado em /compartilhar guarda o arquivo e redireciona; sair limpa caches
+- [ ] Lighthouse (feito na Frente 6, sobre o build de produção)
 
 ## Frente 2 — Importação
 - [ ] Parsers OFX e CSV (registro extensível por banco)

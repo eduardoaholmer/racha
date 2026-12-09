@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { listarCartoes } from "../api/cartoes";
 import { listarCategorias } from "../api/categorias";
 import { criarRecorrencia, atualizarRecorrencia } from "../api/recorrencias";
-import { atualizarTransacao, criarTransacao } from "../api/transacoes";
+import { atualizarTransacao } from "../api/transacoes";
+import { useFila } from "../context/FilaContext";
 import { useAuth } from "../context/AuthContext";
 import { useMes } from "../context/MesContext";
 import { hojeIso } from "../lib/formato";
@@ -57,6 +58,7 @@ function SemCategorias({ tipo }) {
 /** Despesa, receita ou compra no cartão. Com `inicial`, edita. */
 export function FormLancamento({ modo, inicial, aoSalvar, aoCancelar }) {
   const { lar, usuario } = useAuth();
+  const { lancar } = useFila();
   const { categorias, cartoes } = useOpcoes();
   const tipo = modo === "receita" ? "RECEITA" : "DESPESA";
   const doTipo = categorias.filter((c) => c.tipo === tipo);
@@ -92,9 +94,12 @@ export function FormLancamento({ modo, inicial, aoSalvar, aoCancelar }) {
       parcelas: modo === "cartao" && !inicial ? Number(f.parcelas) : 1,
     };
     try {
-      if (inicial) await atualizarTransacao(inicial.id, corpo);
-      else await criarTransacao(corpo);
-      avisarAlteracao();
+      if (inicial) {
+        await atualizarTransacao(inicial.id, corpo);
+        avisarAlteracao();
+      } else {
+        await lancar(corpo); // passa pela fila offline: sem rede, fica no aparelho
+      }
       aoSalvar?.();
     } catch (err) {
       setErro(err.message);

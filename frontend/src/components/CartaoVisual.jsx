@@ -1,4 +1,5 @@
 import { Nfc } from "lucide-react";
+import { textoSobre } from "../lib/cores";
 import { formatarData, formatarMoeda } from "../lib/formato";
 
 const STATUS = { aberta: "Aberta", fechada: "Fechada", paga: "Paga" };
@@ -6,7 +7,7 @@ const STATUS = { aberta: "Aberta", fechada: "Fechada", paga: "Paga" };
 /** O cartão desenhado do canvas: cor própria, chip, status, vencimento e limite livre. */
 export function CartaoVisual({ cartao }) {
   return (
-    <div className="cartao-visual" style={{ background: cartao.cor }}>
+    <div className="cartao-visual" style={{ background: cartao.cor, color: textoSobre(cartao.cor) }}>
       <div className="aro" style={{ right: -70, top: -80, width: 210, height: 210 }} />
       <div className="aro" style={{ right: -30, top: -40, width: 130, height: 130, opacity: 0.75 }} />
       <div className="cartao-topo">
@@ -18,7 +19,7 @@ export function CartaoVisual({ cartao }) {
           <span />
           <span />
         </div>
-        <Nfc size={20} color="rgba(255,255,255,0.7)" aria-hidden="true" />
+        <Nfc size={20} style={{ opacity: 0.7 }} aria-hidden="true" />
       </div>
       <div className="cartao-base">
         <div className="cartao-campo">

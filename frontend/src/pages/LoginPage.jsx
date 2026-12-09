@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Marca } from "../components/Marca";
 import { useAuth } from "../context/AuthContext";
 
 export function destinoDepoisDeEntrar(location) {
@@ -35,6 +36,7 @@ export function LoginPage() {
   return (
     <div className="pagina-auth">
       <form className="card form-auth" onSubmit={handleSubmit}>
+        <Marca tamanho={40} />
         <h1>Entrar</h1>
         {convidado && <p className="rotulo">Entre ou crie sua conta para aceitar o convite da casa.</p>}
         {erro && <p className="mensagem-erro">{erro}</p>}

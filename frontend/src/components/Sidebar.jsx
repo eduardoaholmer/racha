@@ -1,6 +1,5 @@
 import {
   ArrowLeftRight,
-  ChartNoAxesColumn,
   CreditCard,
   Database,
   FileText,
@@ -16,6 +15,7 @@ import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useMes } from "../context/MesContext";
 import { useTema } from "../context/TemaContext";
+import { Marca } from "./Marca";
 import { Avatar, Segmentado } from "./ui/Controles";
 
 const GRUPOS = [
@@ -47,13 +47,7 @@ export function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="marca">
-        <div className="marca-logo">
-          <ChartNoAxesColumn size={20} strokeWidth={2.4} aria-hidden="true" />
-        </div>
-        <div className="pilha" style={{ gap: 2 }}>
-          <span className="marca-nome">Controle Financeiro</span>
-          <span className="marca-sub">Finanças a dois</span>
-        </div>
+        <Marca />
       </div>
 
       <nav aria-label="Principal" className="nav">
@@ -87,7 +81,7 @@ export function Sidebar() {
           />
         </div>
         <div className="perfil">
-          <Avatar nome={usuario?.nome} cor={eu?.cor ?? "var(--accent)"} />
+          <Avatar nome={usuario?.nome} cor={eu?.cor ?? "#c5f05a"} />
           <div className="perfil-info">
             <span className="perfil-nome">{usuario?.nome}</span>
             {parceiro ? (

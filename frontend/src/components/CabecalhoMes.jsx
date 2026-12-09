@@ -1,6 +1,7 @@
 import { Bell, ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { obterAlertas } from "../api/painel";
+import { useFila } from "../context/FilaContext";
 import { useMes } from "../context/MesContext";
 import { formatarData, formatarMoeda, mesParaTexto } from "../lib/formato";
 import { useDados } from "../lib/useDados";
@@ -37,6 +38,7 @@ export function CabecalhoMes() {
   const refAlertas = useFecharFora(menu === "alertas", fechar);
   const refAdicionar = useFecharFora(menu === "adicionar", fechar);
   const qtdAlertas = alertas.dados?.length ?? 0;
+  const { pendentes } = useFila();
 
   return (
     <header className="cabecalho">
@@ -81,6 +83,11 @@ export function CabecalhoMes() {
       </div>
 
       <div className="cabecalho-acoes">
+        {pendentes > 0 && (
+          <span className="pendente" title="Lançamentos feitos sem conexão, aguardando envio">
+            {pendentes} {pendentes === 1 ? "pendente" : "pendentes"}
+          </span>
+        )}
         <div className="ancora" ref={refAlertas}>
           <button
             type="button"
@@ -121,7 +128,7 @@ export function CabecalhoMes() {
           )}
         </div>
 
-        <div className="ancora btn-dividido" ref={refAdicionar}>
+        <div className="ancora btn-dividido so-desktop" ref={refAdicionar}>
           <button type="button" className="btn btn-primario" onClick={() => setModal("despesa")}>
             <Plus size={16} strokeWidth={2.4} aria-hidden="true" /> Adicionar
           </button>

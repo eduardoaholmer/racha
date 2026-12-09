@@ -10,7 +10,7 @@ function lerPreferencia() {
   } catch {
     /* armazenamento indisponível: segue o sistema */
   }
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+  return "escuro"; // identidade do Racha: escuro por padrão
 }
 
 export function TemaProvider({ children }) {
@@ -18,6 +18,7 @@ export function TemaProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = tema === "escuro" ? "dark" : "light";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "escuro" ? "#0D0F12" : "#F4F3EE");
   }, [tema]);
 
   function escolher(novo) {

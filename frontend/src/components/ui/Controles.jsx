@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { textoSobre } from "../../lib/cores";
 
 export function Segmentado({ opcoes, valor, aoMudar, rotulo, redondo = false }) {
   return (
@@ -96,7 +97,7 @@ export function CabecalhoPagina({ titulo, subtitulo, children }) {
 
 export function Avatar({ nome, cor, pequeno = false }) {
   return (
-    <span className={`avatar${pequeno ? " avatar-p" : ""}`} style={{ background: cor }} aria-hidden="true">
+    <span className={`avatar${pequeno ? " avatar-p" : ""}`} style={{ background: cor, color: textoSobre(cor) }} aria-hidden="true">
       {(nome ?? "?").charAt(0).toUpperCase()}
     </span>
   );

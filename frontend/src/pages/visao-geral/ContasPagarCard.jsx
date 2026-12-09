@@ -3,9 +3,11 @@ import { useState } from "react";
 import { desfazerPagamentoFatura, pagarFatura } from "../../api/cartoes";
 import { obterContasAPagar } from "../../api/painel";
 import { desfazerPagamento, pagarTransacao } from "../../api/transacoes";
+import { LinhaDeslizante } from "../../components/LinhaDeslizante";
 import { Card, EstadoCard, IconeCirculo } from "../../components/ui/Card";
 import { Valor } from "../../components/ui/Valor";
 import { useMes } from "../../context/MesContext";
+import { useToast } from "../../context/ToastContext";
 import { formatarMoeda, mesParaTexto } from "../../lib/formato";
 import { avisarAlteracao, useDados } from "../../lib/useDados";
 
@@ -16,6 +18,7 @@ export function ContasPagarCard() {
   const { dados, erro, carregando, recarregar } = useDados(() => obterContasAPagar(mes), [mes]);
   const [diaEscolhido, setDiaEscolhido] = useState(null);
   const [salvando, setSalvando] = useState(null);
+  const avisar = useToast();
   const { mes: nomeMes } = mesParaTexto(mes);
 
   const proximoDia = dados?.proxima ? Number(dados.proxima.slice(8, 10)) : null;
@@ -34,6 +37,9 @@ export function ContasPagarCard() {
         await (pago ? desfazerPagamento : pagarTransacao)(item.id);
       }
       avisarAlteracao();
+      avisar(pago ? `${item.descricao} voltou para em aberto` : `${item.descricao} marcada como paga`);
+    } catch (e) {
+      avisar(e.message, { tipo: "erro" });
     } finally {
       setSalvando(null);
     }
@@ -95,21 +101,23 @@ export function ContasPagarCard() {
               <h3 className="subtitulo">Vencem dia {dois(dia)}</h3>
               <span className="muted num">{formatarMoeda(subtotal)}</span>
             </div>
-            <table className="linhas">
-              <tbody>
-                {itens.map((i) => {
-                  const chave = `${i.tipo}-${i.id}`;
-                  return (
-                    <tr key={chave}>
-                      <th scope="row">
-                        <label>
+            <ul className="pilha" style={{ listStyle: "none", padding: 0, margin: 0, gap: 0 }}>
+              {itens.map((i) => {
+                const chave = `${i.tipo}-${i.id}`;
+                const pago = i.status === "pago";
+                return (
+                  <li key={chave} style={{ borderBottom: "1px solid var(--divider)" }}>
+                    <LinhaDeslizante aoConfirmar={() => alternar(i)} rotulo={pago ? "Em aberto" : "Pago"} desativado={salvando === chave}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 48, fontSize: 14 }}>
+                        <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", minWidth: 0 }}>
                           <input
                             type="checkbox"
-                            checked={i.status === "pago"}
+                            checked={pago}
                             disabled={salvando === chave}
                             onChange={() => alternar(i)}
+                            style={{ width: 20, height: 20, margin: 0, flexShrink: 0, accentColor: "var(--accent)" }}
                           />
-                          <span className={i.status === "pago" ? "pago" : undefined}>
+                          <span className={pago ? "pago-texto" : undefined} style={{ fontWeight: 500 }}>
                             {i.descricao}
                             {i.status === "atrasado" && (
                               <span className="pilula pilula-p pilula-perigo" style={{ marginLeft: 8 }}>
@@ -118,13 +126,13 @@ export function ContasPagarCard() {
                             )}
                           </span>
                         </label>
-                      </th>
-                      <td className="num">{formatarMoeda(i.valor)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        <span className="num" style={{ fontWeight: 600 }}>{formatarMoeda(i.valor)}</span>
+                      </div>
+                    </LinhaDeslizante>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </>
       )}

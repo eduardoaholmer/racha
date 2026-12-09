@@ -7,6 +7,7 @@ import { Avatar } from "../../components/ui/Controles";
 import { Valor } from "../../components/ui/Valor";
 import { useAuth } from "../../context/AuthContext";
 import { useMes } from "../../context/MesContext";
+import { textoSobre } from "../../lib/cores";
 import { formatarMoeda, formatarPct } from "../../lib/formato";
 import { avisarAlteracao, useDados } from "../../lib/useDados";
 
@@ -97,14 +98,14 @@ function Divisao() {
               ) : (
                 <>
                   {Number(eu.pago) > 0 && (
-                    <div className="lado-a" style={{ flex: `${eu.pago} 1 0`, background: eu.cor, color: "#fff" }}>
+                    <div className="lado-a" style={{ flex: `${eu.pago} 1 0`, background: eu.cor, color: textoSobre(eu.cor) }}>
                       {formatarPct(eu.pct_pago, 1)}
                     </div>
                   )}
                   {Number(parceiro.pago) > 0 && (
                     <div
                       className="lado-b"
-                      style={{ flex: `${parceiro.pago} 1 0`, background: parceiro.cor, color: "var(--parceiro-texto)" }}
+                      style={{ flex: `${parceiro.pago} 1 0`, background: parceiro.cor, color: textoSobre(parceiro.cor) }}
                     >
                       {formatarPct(parceiro.pct_pago, 1)}
                     </div>

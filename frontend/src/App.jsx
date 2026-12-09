@@ -1,10 +1,14 @@
+import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { CartoesPage } from "./pages/CartoesPage";
 import { CategoriasPage } from "./pages/CategoriasPage";
 import { ContasDaCasaPage } from "./pages/ContasDaCasaPage";
+import { ContasDoMesPage } from "./pages/ContasDoMesPage";
 import { ConvitePage } from "./pages/ConvitePage";
+import { useToast } from "./context/ToastContext";
+import { iniciarPwa } from "./lib/pwa";
 import { LoginPage } from "./pages/LoginPage";
 import { NossaCasaPage } from "./pages/NossaCasaPage";
 import { NossaRendaPage } from "./pages/NossaRendaPage";
@@ -13,7 +17,18 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { TransacoesPage } from "./pages/TransacoesPage";
 import { VisaoGeralPage } from "./pages/visao-geral/VisaoGeralPage";
 
+function usePwa() {
+  const avisar = useToast();
+  useEffect(() => {
+    iniciarPwa({
+      aoAtualizar: (atualizar) =>
+        avisar("Nova versão do Racha disponível", { duracao: 0, acao: { rotulo: "Atualizar", fazer: atualizar } }),
+    });
+  }, [avisar]);
+}
+
 export default function App() {
+  usePwa();
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -29,6 +44,7 @@ export default function App() {
           <Route path="/renda" element={<NossaRendaPage />} />
           <Route path="/categorias" element={<CategoriasPage />} />
           <Route path="/contas" element={<ContasDaCasaPage />} />
+          <Route path="/contas-do-mes" element={<ContasDoMesPage />} />
           <Route path="/convite/:codigo" element={<ConvitePage />} />
         </Route>
       </Route>

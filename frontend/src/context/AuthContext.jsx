@@ -1,8 +1,27 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import * as authApi from "../api/auth";
 import { obterLar } from "../api/lar";
+import { limparDadosLocais } from "../lib/pwa";
 
 const AuthContext = createContext(null);
+const CHAVE_PERFIL = "perfil";
+
+// Só nome, ids e cores: o suficiente para desenhar o app offline, nada financeiro.
+function guardarPerfil(perfil) {
+  try {
+    localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfil));
+  } catch {
+    /* sem armazenamento */
+  }
+}
+
+function lerPerfil() {
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_PERFIL));
+  } catch {
+    return null;
+  }
+}
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
@@ -10,10 +29,21 @@ export function AuthProvider({ children }) {
   const [carregando, setCarregando] = useState(true);
 
   const recarregar = useCallback(async () => {
-    const eu = await authApi.obterUsuarioAtual();
-    setUsuario(eu);
-    setLar(eu.lar_id ? await obterLar() : null);
-    return eu;
+    try {
+      const eu = await authApi.obterUsuarioAtual();
+      const meuLar = eu.lar_id ? await obterLar() : null;
+      setUsuario(eu);
+      setLar(meuLar);
+      guardarPerfil({ usuario: eu, lar: meuLar });
+      return eu;
+    } catch (e) {
+      // Sem rede e sem cache: abre com o último perfil conhecido em vez de mandar para o login.
+      const salvo = e.rede ? lerPerfil() : null;
+      if (!salvo) throw e;
+      setUsuario(salvo.usuario);
+      setLar(salvo.lar);
+      return salvo.usuario;
+    }
   }, []);
 
   useEffect(() => {
@@ -34,6 +64,8 @@ export function AuthProvider({ children }) {
 
   function logout() {
     localStorage.removeItem("token");
+    localStorage.removeItem(CHAVE_PERFIL);
+    limparDadosLocais();
     setUsuario(null);
     setLar(null);
   }
@@ -57,7 +89,7 @@ export function useMembro() {
   const { lar, usuario } = useAuth();
   return (id) => {
     const m = lar?.membros.find((x) => x.usuario_id === id);
-    if (!m) return { nome: id === usuario?.id ? "Você" : "—", cor: "var(--accent)", eu: id === usuario?.id };
+    if (!m) return { nome: id === usuario?.id ? "Você" : "—", cor: "#c5f05a", eu: id === usuario?.id };
     return { nome: m.eu ? "Você" : m.nome, cor: m.cor, eu: m.eu, nomeReal: m.nome };
   };
 }

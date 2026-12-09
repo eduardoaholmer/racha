@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { registrar } from "../api/auth";
+import { Marca } from "../components/Marca";
 import { useAuth } from "../context/AuthContext";
 import { destinoDepoisDeEntrar } from "./LoginPage";
 
@@ -32,6 +33,7 @@ export function RegisterPage() {
   return (
     <div className="pagina-auth">
       <form className="card form-auth" onSubmit={handleSubmit}>
+        <Marca tamanho={40} />
         <h1>Criar conta</h1>
         {erro && <p className="mensagem-erro">{erro}</p>}
         <label className="campo">

@@ -15,13 +15,13 @@ export function SaldoPrevistoCard() {
 
   const rotuloCasa = lar?.regra_divisao === "PROPORCIONAL_RENDA" ? "Sua parte da casa" : "Metade da casa";
   const linhas = dados && [
-    { chave: "casa", rotulo: rotuloCasa, valor: dados.casa, pct: dados.pct_casa, cor: "var(--accent-forte)" },
-    { chave: "pessoais", rotulo: "Contas pessoais", valor: dados.pessoais, pct: dados.pct_pessoais, cor: "var(--accent)" },
+    { chave: "casa", rotulo: rotuloCasa, valor: dados.casa, pct: dados.pct_casa, cor: "var(--info)" },
+    { chave: "pessoais", rotulo: "Contas pessoais", valor: dados.pessoais, pct: dados.pct_pessoais, cor: "var(--lilas)" },
     { chave: "dia", rotulo: "Dia a dia", valor: dados.dia_a_dia, pct: dados.pct_dia_a_dia, cor: "var(--barra-neutra)" },
   ];
   const sobraNegativa = dados && Number(dados.sobra) < 0;
   const segmentos = dados
-    ? [...linhas, { chave: "sobra", valor: dados.sobra, cor: "var(--positivo)" }].filter((s) => Number(s.valor) > 0)
+    ? [...linhas, { chave: "sobra", valor: dados.sobra, cor: "var(--accent)" }].filter((s) => Number(s.valor) > 0)
     : [];
   const descricaoBarra = linhas
     ? `Do salário: ${linhas.map((l) => `${formatarPct(l.pct)} para ${l.rotulo.toLowerCase()}`).join(", ")} e ${formatarPct(dados.pct_sobra)} de sobra`
@@ -91,7 +91,7 @@ export function SaldoPrevistoCard() {
             ))}
             <div className="legenda-item">
               <span className="legenda-rotulo">
-                <span className="bolinha" style={{ background: "var(--positivo)" }} />
+                <span className="bolinha" style={{ background: "var(--accent)" }} />
                 Sobra
               </span>
               <span
