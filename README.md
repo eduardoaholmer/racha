@@ -71,3 +71,7 @@ Em cada pull request, o GitHub Actions executa Ruff e pytest com PostgreSQL isol
 ## Como usei IA no desenvolvimento
 
 Usei assistência de IA para revisar o repositório, implementar parte da refatoração e escrever testes e documentação. As mudanças da etapa de qualidade estão disponíveis para revisão no PR, junto com os resultados do lint, dos testes e da inicialização com Docker. [PR da etapa de qualidade](https://github.com/eduardoaholmer/sistema-de-controle-financeiro/pull/2)
+
+## Evolução planejada
+
+A proposta para o Nexo cobre a migração do front, a revisão de categorias sugeridas por IA e a hospedagem da demonstração. [Roadmap](docs/roadmap.md)
