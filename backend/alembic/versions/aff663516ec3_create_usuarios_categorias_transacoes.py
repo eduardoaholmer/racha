@@ -61,4 +61,5 @@ def downgrade() -> None:
     op.drop_table('transacoes')
     op.drop_table('categorias')
     op.drop_table('usuarios')
+    op.execute('DROP TYPE tipotransacao')
     # ### end Alembic commands ###

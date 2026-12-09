@@ -19,29 +19,12 @@ Aplicação full stack para controle de receitas e despesas pessoais, com autent
 
 ## Como rodar
 
-1. Copie o arquivo de variáveis de ambiente e gere uma `SECRET_KEY`:
+1. Copie `.env.example` para `.env`. Gere dois valores com `python -c "import secrets; print(secrets.token_hex(32))"` e preencha `POSTGRES_PASSWORD` e `SECRET_KEY`.
+2. Execute `docker compose up --build`. O Compose aplica as migrations e prepara a conta de demonstração.
+3. Acesse o front em <http://localhost:5173> ou o Swagger em <http://localhost:8000/docs>. Use `demo@example.com` e a senha `ControleDemo2026!` na demonstração local.
 
-   ```bash
-   cp .env.example .env
-   python -c "import secrets; print(secrets.token_hex(32))"
-   # cole o resultado em SECRET_KEY no .env
-   ```
-
-2. Suba os containers:
-
-   ```bash
-   docker compose up --build
-   ```
-
-3. Acesse:
-   - Frontend: http://localhost:5173
-   - API (Swagger): http://localhost:8000/docs
-
-4. Aplique as migrations do banco (primeira vez):
-
-   ```bash
-   docker compose run --rm backend alembic upgrade head
-   ```
+Defina `DEMO_ENABLED=false` para iniciar sem criar a conta de demonstração.
+Se já existe um volume PostgreSQL local, mantenha no `.env` as credenciais usadas para criá-lo.
 
 ## Estrutura do projeto
 
