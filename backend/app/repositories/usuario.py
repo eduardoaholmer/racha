@@ -1,3 +1,4 @@
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.usuario import Usuario
@@ -5,7 +6,12 @@ from app.schemas.usuario import UsuarioCreate
 
 
 def get_usuario_by_email(db: Session, email: str) -> Usuario | None:
-    return db.query(Usuario).filter(Usuario.email == email).first()
+    return (
+        db.query(Usuario)
+        .filter(func.lower(Usuario.email) == email.strip().lower())
+        .order_by(Usuario.id)
+        .first()
+    )
 
 
 def get_usuario_by_id(db: Session, usuario_id: int) -> Usuario | None:

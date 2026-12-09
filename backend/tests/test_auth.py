@@ -63,3 +63,24 @@ def test_cadastro_rejeita_senha_com_mais_de_72_bytes(client):
         json={"nome": "Pessoa Teste", "email": "pessoa@example.com", "senha": "é" * 37},
     )
     assert resposta.status_code == 422
+
+
+def test_email_ignora_maiusculas_no_cadastro_e_no_login(client):
+    cadastro = client.post(
+        "/auth/register",
+        json={"nome": "Pessoa Teste", "email": "Pessoa.Teste@Example.com", "senha": "SenhaFicticia123"},
+    )
+    assert cadastro.status_code == 201
+    assert cadastro.json()["email"] == "pessoa.teste@example.com"
+
+    login = client.post(
+        "/auth/login",
+        data={"username": "PESSOA.teste@example.com", "password": "SenhaFicticia123"},
+    )
+    assert login.status_code == 200
+
+    repetido = client.post(
+        "/auth/register",
+        json={"nome": "Outra Pessoa", "email": "pessoa.teste@EXAMPLE.com", "senha": "SenhaFicticia123"},
+    )
+    assert repetido.status_code == 409

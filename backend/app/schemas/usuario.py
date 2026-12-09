@@ -10,6 +10,11 @@ class UsuarioCreate(BaseModel):
     email: EmailStr
     senha: str = Field(min_length=8, max_length=72)
 
+    @field_validator("email")
+    @classmethod
+    def normalizar_email(cls, email: str) -> str:
+        return email.lower()
+
     @field_validator("senha")
     @classmethod
     def validar_tamanho_em_bytes(cls, senha: str) -> str:
