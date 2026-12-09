@@ -7,7 +7,8 @@ from app.core.security import criar_access_token, verificar_senha
 from app.crud.usuario import criar_usuario, get_usuario_by_email
 from app.models.usuario import Usuario
 from app.schemas.token import Token
-from app.schemas.usuario import UsuarioCreate, UsuarioResponse
+from app.crud.escopo import lar_id_de
+from app.schemas.usuario import MeResponse, UsuarioCreate, UsuarioResponse, UsuarioUpdate
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
@@ -32,6 +33,22 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
     return Token(access_token=access_token)
 
 
-@router.get("/me", response_model=UsuarioResponse)
-def me(usuario_atual: Usuario = Depends(get_current_usuario)) -> Usuario:
-    return usuario_atual
+def _me(db: Session, usuario: Usuario) -> MeResponse:
+    dados = UsuarioResponse.model_validate(usuario).model_dump()
+    return MeResponse(**dados, lar_id=lar_id_de(db, usuario.id))
+
+
+@router.get("/me", response_model=MeResponse)
+def me(db: Session = Depends(get_db), usuario_atual: Usuario = Depends(get_current_usuario)) -> MeResponse:
+    return _me(db, usuario_atual)
+
+
+@router.put("/me", response_model=MeResponse)
+def atualizar_me(
+    dados: UsuarioUpdate, db: Session = Depends(get_db), usuario_atual: Usuario = Depends(get_current_usuario)
+) -> MeResponse:
+    usuario_atual.nome = dados.nome
+    usuario_atual.orcamento_dia_a_dia = dados.orcamento_dia_a_dia
+    db.commit()
+    db.refresh(usuario_atual)
+    return _me(db, usuario_atual)
