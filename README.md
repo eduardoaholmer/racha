@@ -1,6 +1,6 @@
 # Sistema de Controle Financeiro
 
-Aplicação full stack para controle de receitas e despesas pessoais, com autenticação, dashboard e gráficos.
+Aplicação full stack de finanças a dois: cada pessoa tem seu login, as contas da casa são divididas e cada um vê o próprio saldo previsto do mês.
 
 ## Stack
 
@@ -12,10 +12,13 @@ Aplicação full stack para controle de receitas e despesas pessoais, com autent
 ## Funcionalidades
 
 - Autenticação (cadastro, login, JWT, proteção de rotas)
-- CRUD de Categorias, Receitas e Despesas (unificadas em "Transações")
-- Dashboard com totais, saldo e últimas movimentações
-- Filtro por mês
-- Gráficos (Receitas x Despesas, Gastos por categoria)
+- **Nossa casa**: convite por código para a segunda pessoa; contas da casa visíveis para os dois, gastos pessoais só para quem lançou
+- **Visão geral** por mês: saldo previsto, contas a pagar por dia de vencimento, divisão da casa com acerto via Pix, cartões com próximas faturas, moradia como % do salário e contas em destaque
+- **Contas fixas** (aluguel, salário, assinaturas) que geram o lançamento de cada mês
+- **Cartões**: fatura calculada pelas compras e pelo dia de fechamento, parcelamento, limite livre
+- **Reserva**: quanto foi guardado (categorias com papel "Reserva"), meta e evolução
+- Transações com gráficos, categorias com papel (moradia, reserva) e ícone
+- Tema claro e escuro
 
 ## Como rodar
 
@@ -37,11 +40,20 @@ Aplicação full stack para controle de receitas e despesas pessoais, com autent
    - Frontend: http://localhost:5173
    - API (Swagger): http://localhost:8000/docs
 
-4. Aplique as migrations do banco (primeira vez):
+4. Aplique as migrations do banco (primeira vez e a cada atualização):
 
    ```bash
    docker compose run --rm backend alembic upgrade head
    ```
+
+5. Testes:
+
+   ```bash
+   docker compose exec backend pytest
+   docker compose exec frontend npm test
+   ```
+
+Se o frontend rodar em outra porta, inclua a origem em `CORS_ORIGINS` no `.env`.
 
 ## Estrutura do projeto
 
@@ -57,4 +69,4 @@ Documentação detalhada de cada milestone em [`docs/PROGRESSO.md`](docs/PROGRES
 
 ## Status
 
-✅ Funcional de ponta a ponta — auth, CRUDs, dashboard e gráficos implementados e validados.
+✅ Finanças a dois funcionando de ponta a ponta: backend com 43 testes automatizados e frontend verificado no navegador.

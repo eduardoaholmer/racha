@@ -142,3 +142,32 @@ Frontend construído em cima da API já validada. Duas dependências adicionadas
 **Validação:** como não há acesso a navegador interativo neste ambiente, a validação foi feita com um script Playwright headless (`chromium.launch`) dirigindo o fluxo completo: cadastro → redirecionamento pro login → login → criação de categoria RECEITA e DESPESA → criação de transação → volta ao dashboard conferindo totais e gráficos. Zero erros de console em todo o fluxo. Screenshots conferidos visualmente em cada etapa.
 
 **Gotcha de Docker encontrado e resolvido:** depois de instalar `react-router-dom`/`recharts` e reconstruir a imagem, o Vite continuava reclamando "Failed to resolve import" — o volume anônimo `/app/node_modules` (criado no Milestone 1) não é atualizado automaticamente quando a imagem é reconstruída, só na primeira criação do volume. Resolvido com `docker compose up --build --force-recreate -V frontend` (a flag `-V` força recriar volumes anônimos).
+
+---
+
+## Milestone 12 — Finanças a dois
+
+Spec em [`docs/superpowers/specs/2026-12-09-financas-a-dois-design.md`](superpowers/specs/2026-12-09-financas-a-dois-design.md) e plano em [`docs/superpowers/plans/2026-12-09-financas-a-dois.md`](superpowers/plans/2026-12-09-financas-a-dois.md). O visual segue o canvas guardado em `docs/superpowers/specs/2026-12-09-visao-geral-referencia.html`.
+
+**Modelo de dados** (migration `c1a2b3c4d5e6`)
+- `transacoes` continua sendo o livro-razão único e ganha `competencia` (mês a que pertence), `lar_id` (nulo = pessoal), `pago_por`, `vencimento`, `pago_em`, `cartao_id`, `recorrencia_id`, parcelas e `pulada`. Lançamentos antigos viram pessoais e pagos.
+- Tabelas novas pequenas só para o que não é lançamento: `lares`, `lar_membros`, `convites`, `cartoes`, `recorrencias`, `faturas_pagas`, `acertos`.
+- Categorias ganham `papel` (`NENHUM`, `MORADIA`, `RESERVA`) e `icone`.
+
+**Decisões**
+- Dois logins, um lar: entrada por código de convite de 8 caracteres (sem e-mail), máximo de 2 membros, validade de 7 dias.
+- Visibilidade concentrada em `crud/escopo.py`: pessoal só para quem lançou, da casa para os dois. O parceiro vê só o **total** da sua renda no mês.
+- Contas fixas sem agendador: os lançamentos do mês são gerados ao ler o mês, com `INSERT … ON CONFLICT DO NOTHING` sobre um índice único parcial `(recorrencia_id, competencia)`.
+- Fatura calculada a partir das compras; só o pagamento é gravado. Compra no cartão cai na competência pelo dia de fechamento.
+- Acerto da divisão é registro próprio, nunca transação, para não distorcer o saldo previsto.
+- Todo cálculo em `app/services/` como funções puras (data, dinheiro, previsão, divisão, moradia, faturas). O front só formata.
+
+**Testes**: o backend passou a ter `pytest` (banco `controle_financeiro_test`, cada teste numa transação desfeita no fim). São 43 testes, incluindo um de referência que monta pela API o mês do canvas e confere 5.304,28 de sobra, 15.332,44 de contas da casa, acerto de 533,68 e moradia de 5.666,22. O front tem `vitest` para os formatadores.
+
+**Frontend**: tokens do canvas em `index.css` (tema claro e escuro, com seletor na sidebar), Inter e Space Grotesk via `@fontsource`, ícones `lucide-react`. O mês selecionado fica na URL (`?mes=AAAA-MM`). Cada card da Visão geral busca seus dados e falha sozinho; `avisarAlteracao()` faz todos recarregarem depois de uma ação.
+
+**Verificação no navegador** (Chrome, casal de demonstração criado pela API): Visão geral nos dois temas, acerto "Marcar feito", checkbox de conta paga, modal Adicionar, todas as páginas sem erro de console e layout em 390px sem rolagem horizontal.
+
+**Gotchas**
+- No Docker Desktop do Windows o bind mount não repassa eventos de arquivo: o Vite passou a usar `watch.usePolling`.
+- `allow_origins` do CORS saiu do código para a variável `CORS_ORIGINS`.
