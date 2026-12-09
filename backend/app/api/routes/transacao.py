@@ -16,6 +16,7 @@ from app.crud.transacao import (
     marcar_pagamento,
 )
 from app.models.enums import TipoTransacao
+from app.services.recorrencias import gerar_mes
 from app.schemas.transacao import TransacaoCreate, TransacaoResponse, TransacaoUpdate
 
 router = APIRouter(prefix="/transacoes", tags=["Transações"])
@@ -67,6 +68,8 @@ def listar(
     db: Session = Depends(get_db),
     escopo: Escopo = Depends(get_escopo),
 ):
+    if competencia is not None:
+        gerar_mes(db, escopo, competencia)
     return listar_transacoes(db, escopo, tipo, categoria_id, competencia, cartao_id)
 
 
