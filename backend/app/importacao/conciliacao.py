@@ -77,6 +77,12 @@ class Contexto:
     nome_parceiro: str | None = None  # primeiro nome, normalizado
     extrato_cartao: bool = False
 
+    def __post_init__(self):
+        # Duplicata e parcela exigem o mesmo valor: indexar por valor troca a varredura O(n·m) por O(1).
+        self.existentes_por_valor: dict[Decimal, list[LancamentoExistente]] = {}
+        for e in self.existentes:
+            self.existentes_por_valor.setdefault(centavos(e.valor), []).append(e)
+
 
 @dataclass(frozen=True)
 class Conciliacao:
@@ -84,6 +90,7 @@ class Conciliacao:
     alvo_id: int | None
     explicacao: str
     pontuacao: float
+    competencia: date | None = None  # fatura: qual mês foi pago
 
 
 def _brl(valor: Decimal) -> str:
@@ -132,7 +139,7 @@ def _fatura(item: ItemExtrato, ctx: Contexto, usados: set) -> Conciliacao | None
             continue
         pontuacao = 0.95 - abs((item.data - f.vencimento).days) * 0.01
         if melhor is None or pontuacao > melhor.pontuacao:
-            melhor = Conciliacao("fatura", f.cartao_id, f"Pagamento da fatura {f.nome_cartao} de {f.competencia:%m/%Y} ({_brl(f.valor)})", pontuacao)
+            melhor = Conciliacao("fatura", f.cartao_id, f"Pagamento da fatura {f.nome_cartao} de {f.competencia:%m/%Y} ({_brl(f.valor)})", pontuacao, f.competencia)
     return melhor
 
 
@@ -170,16 +177,16 @@ def _renda(item: ItemExtrato, rendas: list[RendaEsperada], usados: set) -> Conci
     return None
 
 
-def _parcela_ou_duplicado(item: ItemExtrato, existentes: list[LancamentoExistente], usados: set) -> Conciliacao | None:
-    valor = abs(item.valor)
+def _parcela_ou_duplicado(item: ItemExtrato, ctx: Contexto, usados: set) -> Conciliacao | None:
+    existentes = ctx.existentes_por_valor.get(centavos(abs(item.valor)), [])
     for e in existentes:
-        if ("transacao", e.transacao_id) in usados or centavos(e.valor) != centavos(valor):
+        if ("transacao", e.transacao_id) in usados:
             continue
         if item.parcela and e.parcela == item.parcela and e.estabelecimento == item.estabelecimento:
             return Conciliacao("parcela", e.transacao_id, f"Parcela {item.parcela[0]}/{item.parcela[1]} já lançada", 0.95)
     melhor = None
     for e in existentes:
-        if ("transacao", e.transacao_id) in usados or centavos(e.valor) != centavos(valor):
+        if ("transacao", e.transacao_id) in usados:
             continue
         dias = abs((item.data - e.data).days)
         parecido = e.estabelecimento == item.estabelecimento or similaridade(item.normalizada, e.descricao) >= 0.5
@@ -198,7 +205,7 @@ def conciliar(item: ItemExtrato, ctx: Contexto, usados: set) -> Conciliacao | No
         lambda: _fatura(item, ctx, usados),
         lambda: _conta_fixa(item, ctx.contas, usados),
         lambda: _renda(item, ctx.rendas, usados),
-        lambda: _parcela_ou_duplicado(item, ctx.existentes, usados),
+        lambda: _parcela_ou_duplicado(item, ctx, usados),
     ):
         achou = regra()
         if achou:

@@ -2,6 +2,7 @@ from app.models.acerto import Acerto
 from app.models.cartao import Cartao, FaturaPaga
 from app.models.categoria import Categoria
 from app.models.convite import Convite
+from app.models.importacao import Importacao, ImportacaoItem
 from app.models.enums import PapelCategoria, RegraDivisao, TipoTransacao
 from app.models.lar import Lar, LarMembro
 from app.models.recorrencia import Recorrencia
@@ -14,6 +15,8 @@ __all__ = [
     "Categoria",
     "Convite",
     "FaturaPaga",
+    "Importacao",
+    "ImportacaoItem",
     "Lar",
     "LarMembro",
     "PapelCategoria",

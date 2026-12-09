@@ -28,6 +28,7 @@ class Sugestao:
     confianca: float
     origem: str  # "regra" | "memoria" | "modelo" | "nenhuma"
     explicacao: str
+    alternativas: tuple[int, ...] = ()  # próximas categorias mais prováveis, para a revisão
 
     @property
     def automatica(self) -> bool:
@@ -35,9 +36,13 @@ class Sugestao:
 
 
 def caracteristicas(descricao: str, estabelecimento: str) -> list[str]:
-    """Tokens, bigramas e a chave do estabelecimento (peso extra por aparecer como feature própria)."""
+    """Tokens, bigramas, prefixos de 4 letras e a chave do estabelecimento.
+
+    O prefixo generaliza entre grafias parecidas ("drogasil" e "drogaria" → "~drog").
+    """
     ts = tokens(descricao)
-    return ts + [f"{a}_{b}" for a, b in zip(ts, ts[1:])] + [f"@{estabelecimento}"]
+    prefixos = [f"~{t[:4]}" for t in ts if len(t) >= 5]
+    return ts + [f"{a}_{b}" for a, b in zip(ts, ts[1:])] + prefixos + [f"@{estabelecimento}"]
 
 
 class NaiveBayes:
@@ -130,7 +135,12 @@ class Categorizador:
         previsto = self.modelo.prever(descricao, estabelecimento, classes)
         if previsto and self.modelo.n_exemplos > 0:
             categoria, prob = previsto[0]
-            if self.modelo.n_exemplos < MIN_EXEMPLOS_MODELO:
-                prob = min(prob, LIMIAR_AUTOMATICO - 0.01)  # pouco histórico: só sugere
-            return Sugestao(categoria, round(prob, 4), "modelo", f"Parecido com lançamentos de {self.nomes.get(categoria, '?')}")
+            alternativas = tuple(c for c, _ in previsto[1:3])
+            conhecido = f"@{estabelecimento}" in self.modelo.vocabulario
+            # Calibração (medida em scripts/avaliar_categorizacao.py): para estabelecimento nunca visto o
+            # modelo só sugere. Termos em comum ("clinica") enganam; errar sozinho é pior que pedir revisão.
+            if not conhecido or self.modelo.n_exemplos < MIN_EXEMPLOS_MODELO:
+                prob = min(prob, LIMIAR_AUTOMATICO - 0.01)
+            motivo = "Parecido com" if conhecido else "Estabelecimento novo; parecido com"
+            return Sugestao(categoria, round(prob, 4), "modelo", f"{motivo} lançamentos de {self.nomes.get(categoria, '?')}", alternativas)
         return Sugestao(None, 0.0, "nenhuma", "Sem histórico parecido")

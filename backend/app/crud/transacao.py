@@ -10,6 +10,7 @@ from app.models.enums import TipoTransacao
 from app.models.transacao import Transacao
 from app.schemas.transacao import TransacaoCreate, TransacaoUpdate
 from app.services.datas import competencia_da_compra, competencia_de, dia_no_mes, somar_meses
+from app.importacao.normalizacao import chave_estabelecimento, normalizar_descricao
 from app.services.dinheiro import dividir_em_parcelas
 
 
@@ -54,6 +55,7 @@ def _aplicar_campos(
     cartao: Cartao | None,
 ) -> None:
     transacao.descricao = dados.descricao
+    transacao.estabelecimento = chave_estabelecimento(normalizar_descricao(dados.descricao))[:80]
     transacao.valor = dados.valor
     transacao.data = dados.data
     transacao.categoria_id = categoria.id

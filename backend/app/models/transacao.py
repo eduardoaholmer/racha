@@ -57,6 +57,7 @@ class Transacao(Base):
     parcela_grupo: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     parcela_num: Mapped[int | None] = mapped_column(SmallInteger)
     parcela_total: Mapped[int | None] = mapped_column(SmallInteger)
+    estabelecimento: Mapped[str | None] = mapped_column(String(80))
     client_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), unique=True)
     pulada: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

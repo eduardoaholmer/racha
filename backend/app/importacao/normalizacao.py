@@ -33,6 +33,15 @@ _ESPACOS_RE = re.compile(r"\s+")
 _VAZIAS = {
     "de", "da", "do", "das", "dos", "e", "em", "para", "com", "sa", "s", "a", "ltda", "me", "eireli",
     "br", "bra", "brasil", "sao", "paulo", "rio", "rj", "sp", "mg", "bh", "poa", "comercio", "servicos",
+    "lj", "loja", "filial", "com", "www", "online",
+}
+
+
+# Palavras de ramo: sozinhas não identificam o lugar ("clinica" pode ser médica ou veterinária).
+_RAMOS = {
+    "posto", "auto", "farmacia", "drogaria", "padaria", "restaurante", "lanchonete", "supermercado", "mercado",
+    "atacadao", "hortifruti", "clinica", "consultorio", "laboratorio", "hospital", "academia", "escola", "livraria",
+    "papelaria", "pet", "petshop", "estacionamento", "cafeteria", "churrascaria", "emporio", "loja", "casa",
 }
 
 
@@ -77,7 +86,7 @@ def chave_estabelecimento(descricao_normalizada: str) -> str:
     ts = tokens(descricao_normalizada)
     if not ts:
         return descricao_normalizada[:40] or "desconhecido"
-    if len(ts) > 1 and (len(ts[0]) <= 3 or ts[0] in {"posto", "farmacia", "drogaria", "padaria", "restaurante", "supermercado", "mercado", "loja", "auto"}):
+    if len(ts) > 1 and (len(ts[0]) <= 3 or ts[0] in _RAMOS):
         return f"{ts[0]} {ts[1]}"
     return ts[0]
 

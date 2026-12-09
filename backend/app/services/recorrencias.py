@@ -14,6 +14,7 @@ from app.crud.escopo import Escopo
 from app.models.cartao import Cartao
 from app.models.recorrencia import Recorrencia
 from app.models.transacao import Transacao
+from app.importacao.normalizacao import chave_estabelecimento, normalizar_descricao
 from app.services.datas import dia_no_mes, ultimo_dia
 
 
@@ -33,6 +34,7 @@ def lancamento_do_mes(rec: Recorrencia, comp: date, cartao: Cartao | None) -> di
     linha = {
         "tipo": rec.tipo,
         "descricao": rec.descricao,
+        "estabelecimento": chave_estabelecimento(normalizar_descricao(rec.descricao))[:80],
         "valor": rec.valor_previsto,
         "data": data,
         "categoria_id": rec.categoria_id,
