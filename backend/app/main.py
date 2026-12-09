@@ -21,6 +21,7 @@ app.include_router(dashboard.router)
 app.include_router(lar.router)
 app.include_router(recorrencia.router)
 app.include_router(cartao.router)
+app.include_router(cartao.faturas_router)
 
 
 @app.get("/")
