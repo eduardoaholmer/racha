@@ -1,8 +1,8 @@
 import { api } from "./client";
 
-export function listarCategorias(tipo) {
+export function listarCategorias(tipo, signal) {
   const query = tipo ? `?tipo=${tipo}` : "";
-  return api.get(`/categorias/${query}`);
+  return api.get(`/categorias/${query}`, signal);
 }
 
 export function criarCategoria(dados) {

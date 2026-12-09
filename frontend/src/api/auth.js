@@ -1,7 +1,7 @@
 import { api } from "./client";
 
 export function registrar(nome, email, senha) {
-  return api.post("/auth/register", { nome, email, senha });
+  return api.post("/auth/register", { nome, email, senha }, false);
 }
 
 export function login(email, senha) {

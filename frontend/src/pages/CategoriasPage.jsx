@@ -26,6 +26,7 @@ export function CategoriasPage() {
   const [editandoId, setEditandoId] = useState(null);
   const [erro, setErro] = useState(null);
   const [carregando, setCarregando] = useState(true);
+  const [salvando, setSalvando] = useState(false);
 
   async function carregar() {
     setCarregando(true);
@@ -54,6 +55,7 @@ export function CategoriasPage() {
 
   async function handleSubmit(evento) {
     evento.preventDefault();
+    setSalvando(true);
     setErro(null);
     try {
       if (editandoId) {
@@ -65,16 +67,21 @@ export function CategoriasPage() {
       await carregar();
     } catch (erro) {
       setErro(erro.message);
+    } finally {
+      setSalvando(false);
     }
   }
 
   async function handleExcluir(id) {
+    setSalvando(true);
     setErro(null);
     try {
       await excluirCategoria(id);
       await carregar();
     } catch (erro) {
       setErro(erro.message);
+    } finally {
+      setSalvando(false);
     }
   }
 
@@ -107,7 +114,9 @@ export function CategoriasPage() {
           </select>
         </label>
         <div style={{ display: "flex", gap: "0.5rem", alignSelf: "flex-end" }}>
-          <button type="submit">{editandoId ? "Salvar" : "Adicionar"}</button>
+          <button type="submit" disabled={salvando || carregando}>
+            {salvando ? "Aguarde..." : editandoId ? "Salvar" : "Adicionar"}
+          </button>
           {editandoId && (
             <button type="button" className="secundario" onClick={cancelarEdicao}>
               Cancelar
@@ -116,7 +125,7 @@ export function CategoriasPage() {
         </div>
       </form>
 
-      {erro && <p className="mensagem-erro">{erro}</p>}
+      {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
 
       <div className="card" style={{ marginBottom: 0 }}>
         <table className="tabela">
@@ -144,10 +153,10 @@ export function CategoriasPage() {
                     </span>
                   </td>
                   <td className="acoes">
-                    <button className="link" onClick={() => iniciarEdicao(categoria)}>
+                    <button className="link" disabled={salvando} onClick={() => iniciarEdicao(categoria)}>
                       Editar
                     </button>
-                    <button className="link perigo" onClick={() => handleExcluir(categoria.id)}>
+                    <button className="link perigo" disabled={salvando} onClick={() => handleExcluir(categoria.id)}>
                       Excluir
                     </button>
                   </td>

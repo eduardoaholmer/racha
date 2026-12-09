@@ -35,28 +35,35 @@ export function TransacoesPage() {
   const [erro, setErro] = useState(null);
   const [carregando, setCarregando] = useState(true);
 
-  const [ano, mes] = mesFiltro.split("-").map(Number);
-
-  async function carregar() {
-    setCarregando(true);
-    try {
-      const [transacoesRes, categoriasRes] = await Promise.all([
-        listarTransacoes({ ano, mes }),
-        listarCategorias(),
-      ]);
-      setTransacoes(transacoesRes);
-      setCategorias(categoriasRes);
-    } catch (erro) {
-      setErro(erro.message);
-    } finally {
-      setCarregando(false);
-    }
-  }
+  const [revisao, setRevisao] = useState(0);
+  const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
+    const controle = new AbortController();
+    const { signal } = controle;
+    const [ano, mes] = mesFiltro.split("-").map(Number);
+
+    async function carregar() {
+      setCarregando(true);
+      setErro(null);
+      try {
+        const [transacoesRes, categoriasRes] = await Promise.all([
+          listarTransacoes({ ano, mes }, signal),
+          listarCategorias(undefined, signal),
+        ]);
+        if (signal.aborted) return;
+        setTransacoes(transacoesRes);
+        setCategorias(categoriasRes);
+      } catch (erro) {
+        if (!signal.aborted) setErro(erro.message);
+      } finally {
+        if (!signal.aborted) setCarregando(false);
+      }
+    }
+
     carregar();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mesFiltro]);
+    return () => controle.abort();
+  }, [mesFiltro, revisao]);
 
   function iniciarEdicao(transacao) {
     setEditandoId(transacao.id);
@@ -75,10 +82,11 @@ export function TransacoesPage() {
 
   async function handleSubmit(evento) {
     evento.preventDefault();
+    setSalvando(true);
     setErro(null);
     const dados = {
       descricao: form.descricao,
-      valor: Number(form.valor),
+      valor: form.valor,
       data: form.data,
       categoria_id: Number(form.categoria_id),
     };
@@ -89,19 +97,24 @@ export function TransacoesPage() {
         await criarTransacao(dados);
       }
       cancelarEdicao();
-      await carregar();
+      setRevisao((valor) => valor + 1);
     } catch (erro) {
       setErro(erro.message);
+    } finally {
+      setSalvando(false);
     }
   }
 
   async function handleExcluir(id) {
+    setSalvando(true);
     setErro(null);
     try {
       await excluirTransacao(id);
-      await carregar();
+      setRevisao((valor) => valor + 1);
     } catch (erro) {
       setErro(erro.message);
+    } finally {
+      setSalvando(false);
     }
   }
 
@@ -165,7 +178,9 @@ export function TransacoesPage() {
           </label>
         </div>
         <div className="form-acoes">
-          <button type="submit">{editandoId ? "Salvar alterações" : "Adicionar"}</button>
+          <button type="submit" disabled={salvando || carregando}>
+            {salvando ? "Aguarde..." : editandoId ? "Salvar alterações" : "Adicionar"}
+          </button>
           {editandoId && (
             <button type="button" className="secundario" onClick={cancelarEdicao}>
               Cancelar
@@ -174,7 +189,7 @@ export function TransacoesPage() {
         </div>
       </form>
 
-      {erro && <p className="mensagem-erro">{erro}</p>}
+      {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
 
       <div className="card" style={{ marginBottom: 0 }}>
         <table className="tabela">
@@ -209,10 +224,10 @@ export function TransacoesPage() {
                     {transacao.tipo === "RECEITA" ? "+" : "−"} R$ {Number(transacao.valor).toFixed(2)}
                   </td>
                   <td className="acoes">
-                    <button className="link" onClick={() => iniciarEdicao(transacao)}>
+                    <button className="link" disabled={salvando} onClick={() => iniciarEdicao(transacao)}>
                       Editar
                     </button>
-                    <button className="link perigo" onClick={() => handleExcluir(transacao.id)}>
+                    <button className="link perigo" disabled={salvando} onClick={() => handleExcluir(transacao.id)}>
                       Excluir
                     </button>
                   </td>

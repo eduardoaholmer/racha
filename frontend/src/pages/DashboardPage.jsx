@@ -89,29 +89,33 @@ export function DashboardPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
 
-  const [ano, mes] = mesFiltro.split("-").map(Number);
-
   useEffect(() => {
+    const controle = new AbortController();
+    const { signal } = controle;
+    const [ano, mes] = mesFiltro.split("-").map(Number);
+
     async function carregar() {
       setCarregando(true);
       setErro(null);
       try {
         const [resumoRes, gastosRes, ultimasRes] = await Promise.all([
-          obterResumo(ano, mes),
-          obterGastosPorCategoria(ano, mes),
-          obterUltimasMovimentacoes(5),
+          obterResumo(ano, mes, signal),
+          obterGastosPorCategoria(ano, mes, signal),
+          obterUltimasMovimentacoes(ano, mes, 5, signal),
         ]);
+        if (signal.aborted) return;
         setResumo(resumoRes);
         setGastosPorCategoria(gastosRes);
         setUltimasMovimentacoes(ultimasRes);
       } catch (erro) {
-        setErro(erro.message);
+        if (!signal.aborted) setErro(erro.message);
       } finally {
-        setCarregando(false);
+        if (!signal.aborted) setCarregando(false);
       }
     }
+
     carregar();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => controle.abort();
   }, [mesFiltro]);
 
   const dadosBarras = resumo
@@ -123,8 +127,6 @@ export function DashboardPage() {
 
   const dadosPizza = gastosPorCategoria.map((g) => ({ nome: g.categoria, valor: Number(g.total) }));
 
-  if (erro) return <p className="mensagem-erro">{erro}</p>;
-
   return (
     <div className="pagina">
       <div className="cabecalho-pagina">
@@ -135,111 +137,114 @@ export function DashboardPage() {
         </label>
       </div>
 
-      {carregando ? (
-        <CartoesSkeleton />
-      ) : resumo && (
-        <div className="cartoes-resumo">
-          <div className="card cartao-resumo cartao-borda-receita">
-            <div className="cartao-icone cartao-icone-receita"><IconeReceita /></div>
-            <div className="cartao-resumo-info">
-              <span>Receitas</span>
-              <strong className="valor-receita">{formatarMoeda(resumo.total_receitas)}</strong>
+      {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
+      {!erro && <>
+        {carregando ? (
+          <CartoesSkeleton />
+        ) : resumo && (
+          <div className="cartoes-resumo">
+            <div className="card cartao-resumo cartao-borda-receita">
+              <div className="cartao-icone cartao-icone-receita"><IconeReceita /></div>
+              <div className="cartao-resumo-info">
+                <span>Receitas</span>
+                <strong className="valor-receita">{formatarMoeda(resumo.total_receitas)}</strong>
+              </div>
+            </div>
+            <div className="card cartao-resumo cartao-borda-despesa">
+              <div className="cartao-icone cartao-icone-despesa"><IconeDespesa /></div>
+              <div className="cartao-resumo-info">
+                <span>Despesas</span>
+                <strong className="valor-despesa">{formatarMoeda(resumo.total_despesas)}</strong>
+              </div>
+            </div>
+            <div className="card cartao-resumo cartao-borda-saldo">
+              <div className="cartao-icone cartao-icone-saldo"><IconeSaldo /></div>
+              <div className="cartao-resumo-info">
+                <span>Saldo</span>
+                <strong className={Number(resumo.saldo) >= 0 ? "valor-receita" : "valor-despesa"}>
+                  {formatarMoeda(resumo.saldo)}
+                </strong>
+              </div>
             </div>
           </div>
-          <div className="card cartao-resumo cartao-borda-despesa">
-            <div className="cartao-icone cartao-icone-despesa"><IconeDespesa /></div>
-            <div className="cartao-resumo-info">
-              <span>Despesas</span>
-              <strong className="valor-despesa">{formatarMoeda(resumo.total_despesas)}</strong>
-            </div>
-          </div>
-          <div className="card cartao-resumo cartao-borda-saldo">
-            <div className="cartao-icone cartao-icone-saldo"><IconeSaldo /></div>
-            <div className="cartao-resumo-info">
-              <span>Saldo</span>
-              <strong className={Number(resumo.saldo) >= 0 ? "valor-receita" : "valor-despesa"}>
-                {formatarMoeda(resumo.saldo)}
-              </strong>
-            </div>
-          </div>
-        </div>
-      )}
+        )}
 
-      <div className="graficos">
-        <div className="card grafico">
-          <h2>Receitas x Despesas</h2>
-          <ResponsiveContainer width="100%" height={240}>
-            <BarChart data={dadosBarras}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="nome" tick={{ fontSize: 12 }} />
-              <YAxis tick={{ fontSize: 12 }} />
-              <Tooltip formatter={(valor) => formatarMoeda(valor)} />
-              <Bar dataKey="valor" radius={[5, 5, 0, 0]}>
-                <Cell fill="#22c55e" />
-                <Cell fill="#ef4444" />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="card grafico">
-          <h2>Gastos por categoria</h2>
-          {dadosPizza.length === 0 ? (
-            <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>Nenhuma despesa neste mês.</p>
-          ) : (
+        {!carregando && <div className="graficos">
+          <div className="card grafico">
+            <h2>Receitas x Despesas</h2>
             <ResponsiveContainer width="100%" height={240}>
-              <PieChart>
-                <Pie data={dadosPizza} dataKey="valor" nameKey="nome" outerRadius={85} label>
-                  {dadosPizza.map((_, indice) => (
-                    <Cell key={indice} fill={CORES_CATEGORIAS[indice % CORES_CATEGORIAS.length]} />
-                  ))}
-                </Pie>
+              <BarChart data={dadosBarras}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="nome" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip formatter={(valor) => formatarMoeda(valor)} />
-                <Legend wrapperStyle={{ fontSize: "0.8rem" }} />
-              </PieChart>
+                <Bar dataKey="valor" radius={[5, 5, 0, 0]}>
+                  <Cell fill="#22c55e" />
+                  <Cell fill="#ef4444" />
+                </Bar>
+              </BarChart>
             </ResponsiveContainer>
-          )}
-        </div>
-      </div>
+          </div>
 
-      <div className="card">
-        <h2>Últimas movimentações</h2>
-        <table className="tabela">
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Descrição</th>
-              <th>Categoria</th>
-              <th>Valor</th>
-            </tr>
-          </thead>
-          <tbody>
-            {carregando ? (
-              <SkeletonLinhas colunas={4} quantidade={5} />
-            ) : ultimasMovimentacoes.length === 0 ? (
-              <tr className="tabela-vazia">
-                <td colSpan={4}>Nenhuma movimentação ainda.</td>
-              </tr>
+          <div className="card grafico">
+            <h2>Gastos por categoria</h2>
+            {dadosPizza.length === 0 ? (
+              <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>Nenhuma despesa neste mês.</p>
             ) : (
-              ultimasMovimentacoes.map((transacao) => (
-                <tr key={transacao.id}>
-                  <td>{transacao.data.split("-").reverse().join("/")}</td>
-                  <td>{transacao.descricao}</td>
-                  <td>
-                    {transacao.categoria.nome}{" "}
-                    <span className={`badge badge-${transacao.tipo.toLowerCase()}`}>
-                      {transacao.tipo === "RECEITA" ? "Receita" : "Despesa"}
-                    </span>
-                  </td>
-                  <td className={transacao.tipo === "RECEITA" ? "valor-receita" : "valor-despesa"}>
-                    {transacao.tipo === "RECEITA" ? "+" : "−"} {formatarMoeda(transacao.valor)}
-                  </td>
-                </tr>
-              ))
+              <ResponsiveContainer width="100%" height={240}>
+                <PieChart>
+                  <Pie data={dadosPizza} dataKey="valor" nameKey="nome" outerRadius={85} label>
+                    {dadosPizza.map((_, indice) => (
+                      <Cell key={indice} fill={CORES_CATEGORIAS[indice % CORES_CATEGORIAS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(valor) => formatarMoeda(valor)} />
+                  <Legend wrapperStyle={{ fontSize: "0.8rem" }} />
+                </PieChart>
+              </ResponsiveContainer>
             )}
-          </tbody>
-        </table>
-      </div>
+          </div>
+        </div>}
+
+        <div className="card">
+          <h2>Últimas movimentações</h2>
+          <table className="tabela">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {carregando ? (
+                <SkeletonLinhas colunas={4} quantidade={5} />
+              ) : ultimasMovimentacoes.length === 0 ? (
+                <tr className="tabela-vazia">
+                  <td colSpan={4}>Nenhuma movimentação no período.</td>
+                </tr>
+              ) : (
+                ultimasMovimentacoes.map((transacao) => (
+                  <tr key={transacao.id}>
+                    <td>{transacao.data.split("-").reverse().join("/")}</td>
+                    <td>{transacao.descricao}</td>
+                    <td>
+                      {transacao.categoria.nome}{" "}
+                      <span className={`badge badge-${transacao.tipo.toLowerCase()}`}>
+                        {transacao.tipo === "RECEITA" ? "Receita" : "Despesa"}
+                      </span>
+                    </td>
+                    <td className={transacao.tipo === "RECEITA" ? "valor-receita" : "valor-despesa"}>
+                      {transacao.tipo === "RECEITA" ? "+" : "−"} {formatarMoeda(transacao.valor)}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </>}
     </div>
   );
 }

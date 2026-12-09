@@ -1,13 +1,15 @@
 import { api } from "./client";
 
-export function listarTransacoes({ ano, mes, tipo, categoriaId } = {}) {
+export function listarTransacoes({ ano, mes, tipo, categoriaId } = {}, signal) {
   const params = new URLSearchParams();
-  if (ano) params.set("ano", ano);
-  if (mes) params.set("mes", mes);
+  if (ano && mes) {
+    params.set("ano", ano);
+    params.set("mes", mes);
+  }
   if (tipo) params.set("tipo", tipo);
   if (categoriaId) params.set("categoria_id", categoriaId);
   const query = params.toString() ? `?${params.toString()}` : "";
-  return api.get(`/transacoes/${query}`);
+  return api.get(`/transacoes/${query}`, signal);
 }
 
 export function criarTransacao(dados) {

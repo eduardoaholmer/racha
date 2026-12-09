@@ -1,39 +1,39 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import * as authApi from "../api/auth";
+import { definirToken } from "../api/client";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
-  const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      setCarregando(false);
-      return;
+    try {
+      window.localStorage.removeItem("token");
+    } catch {
+      // O navegador pode bloquear o armazenamento local.
     }
-    authApi
-      .obterUsuarioAtual()
-      .then(setUsuario)
-      .catch(() => setUsuario(null))
-      .finally(() => setCarregando(false));
   }, []);
 
   async function login(email, senha) {
     const { access_token } = await authApi.login(email, senha);
-    localStorage.setItem("token", access_token);
-    const usuarioLogado = await authApi.obterUsuarioAtual();
-    setUsuario(usuarioLogado);
+    definirToken(access_token);
+    try {
+      setUsuario(await authApi.obterUsuarioAtual());
+    } catch (erro) {
+      definirToken(null);
+      setUsuario(null);
+      throw erro;
+    }
   }
 
   function logout() {
-    localStorage.removeItem("token");
+    definirToken(null);
     setUsuario(null);
   }
 
   return (
-    <AuthContext.Provider value={{ usuario, carregando, login, logout }}>
+    <AuthContext.Provider value={{ usuario, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
