@@ -11,6 +11,7 @@
 | `backend/app/models/` e `backend/app/db/` | Mapeamento SQLAlchemy, restrições e sessões de banco. |
 | `backend/alembic/versions/` | Histórico executável de alterações no schema. |
 | `frontend/src/api/`, `frontend/src/context/` e `frontend/src/pages/` | Cliente HTTP, sessão React e telas. |
+| `frontend/src/components/` e `frontend/src/lib/` | Componentes reutilizáveis, formatação pt-BR, tema e ícones de categoria. |
 | `backend/tests/` e `.github/workflows/ci.yml` | Testes de integração e verificações do PR. |
 
 ## Padrões do projeto
@@ -19,6 +20,7 @@
 - Use `Decimal` e `NUMERIC(12,2)` para dinheiro. Derive o tipo da transação da categoria. Preserve a validação de valor positivo e a proteção do histórico ao excluir categorias.
 - Coloque o limite da transação no serviço. Em conflitos de integridade previstos, faça rollback e devolva o erro de domínio correspondente. Mantenha os códigos HTTP e campos consumidos pelo cliente.
 - Concentre chamadas do navegador em `frontend/src/api/`. Trate carregamento, erros e expiração. Mantenha a chave de assinatura e a conexão do banco no servidor.
+- No front, use as variáveis de `index.css` em vez de cores fixas e confira as telas nos temas claro e escuro e em largura de celular. Formate dinheiro e datas com `frontend/src/lib/format.js`.
 - Para evoluir o banco, crie uma revisão Alembic e confira o resultado em PostgreSQL. Registre decisões duráveis com contexto, decisão e consequências. Consulte as [ADRs](docs/decisoes.md) e a [modelagem](docs/database/modelagem.md).
 - Trabalhe em uma branch por etapa e abra um PR ao final. Faça commits pequenos em português, por exemplo `fix(auth): validar expiração do token`. Na raiz, `npm ci` instala Husky e commitlint.
 
@@ -59,6 +61,7 @@ A fixture aplica as migrations e desfaz as gravações de cada teste ao final. P
 cd frontend
 npm ci
 npm run lint
+npm test
 npm run build
 ```
 
