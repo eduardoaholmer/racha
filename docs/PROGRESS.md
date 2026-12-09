@@ -1,5 +1,7 @@
 # Progresso
 
+**Próximo passo (retomada):** Frente 4 — Notificações e agenda (spec ainda não escrita). Frentes 1 e 2 concluídas e commitadas em `feat/financas-a-dois`.
+
 Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste ou navegador).
 
 ## Frente 1 — Identidade + PWA
