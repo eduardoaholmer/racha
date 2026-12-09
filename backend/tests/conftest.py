@@ -5,7 +5,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import Connection, create_engine
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
@@ -31,24 +31,36 @@ def test_engine():
 
 
 @pytest.fixture
-def client(test_engine) -> Iterator[TestClient]:
+def connection(test_engine) -> Iterator[Connection]:
+    with test_engine.connect() as conexao:
+        transaction = conexao.begin()
+        try:
+            yield conexao
+        finally:
+            transaction.rollback()
+
+
+@pytest.fixture
+def db_session(connection) -> Iterator[Session]:
+    with Session(bind=connection, join_transaction_mode="create_savepoint") as session:
+        yield session
+
+
+@pytest.fixture
+def client(connection) -> Iterator[TestClient]:
     from app.api.deps import get_db
     from app.main import app
 
-    with test_engine.connect() as connection:
-        transaction = connection.begin()
+    def test_session():
+        with Session(bind=connection, join_transaction_mode="create_savepoint") as session:
+            yield session
 
-        def test_session():
-            with Session(bind=connection, join_transaction_mode="create_savepoint") as session:
-                yield session
-
-        app.dependency_overrides[get_db] = test_session
-        try:
-            with TestClient(app) as api:
-                yield api
-        finally:
-            app.dependency_overrides.pop(get_db, None)
-            transaction.rollback()
+    app.dependency_overrides[get_db] = test_session
+    try:
+        with TestClient(app) as api:
+            yield api
+    finally:
+        app.dependency_overrides.pop(get_db, None)
 
 
 @pytest.fixture

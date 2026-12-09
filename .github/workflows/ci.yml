@@ -87,7 +87,7 @@ jobs:
           headers = {"Authorization": "Bearer " + token}
           with urlopen(Request(base + "/transacoes/", headers=headers), timeout=10) as response:
               transacoes = json.load(response)
-          assert len(transacoes) == 4, transacoes
+          assert len(transacoes) == 84, len(transacoes)
           assert {item["tipo"] for item in transacoes} == {"RECEITA", "DESPESA"}
           PY
       - if: failure()
