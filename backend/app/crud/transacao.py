@@ -1,70 +1,132 @@
+import uuid
+from datetime import date
+
 from sqlalchemy.orm import Session, joinedload
 
-from app.crud.utils import filtrar_por_mes
+from app.crud.escopo import Escopo, filtro_visivel
+from app.models.cartao import Cartao
+from app.models.categoria import Categoria
 from app.models.enums import TipoTransacao
 from app.models.transacao import Transacao
 from app.schemas.transacao import TransacaoCreate, TransacaoUpdate
+from app.services.datas import competencia_da_compra, competencia_de, dia_no_mes, somar_meses
+from app.services.dinheiro import dividir_em_parcelas
 
 
-def get_transacao(db: Session, transacao_id: int, usuario_id: int) -> Transacao | None:
+def visiveis(db: Session, escopo: Escopo):
+    return db.query(Transacao).filter(filtro_visivel(Transacao, escopo), Transacao.pulada.is_(False))
+
+
+def get_transacao(db: Session, transacao_id: int, escopo: Escopo) -> Transacao | None:
     return (
-        db.query(Transacao)
+        visiveis(db, escopo)
         .options(joinedload(Transacao.categoria))
-        .filter(Transacao.id == transacao_id, Transacao.usuario_id == usuario_id)
+        .filter(Transacao.id == transacao_id)
         .first()
     )
 
 
 def listar_transacoes(
     db: Session,
-    usuario_id: int,
+    escopo: Escopo,
     tipo: TipoTransacao | None = None,
     categoria_id: int | None = None,
-    ano: int | None = None,
-    mes: int | None = None,
+    competencia: date | None = None,
+    cartao_id: int | None = None,
 ) -> list[Transacao]:
-    query = (
-        db.query(Transacao)
-        .options(joinedload(Transacao.categoria))
-        .filter(Transacao.usuario_id == usuario_id)
-    )
+    query = visiveis(db, escopo).options(joinedload(Transacao.categoria))
     if tipo is not None:
         query = query.filter(Transacao.tipo == tipo)
     if categoria_id is not None:
         query = query.filter(Transacao.categoria_id == categoria_id)
-    query = filtrar_por_mes(query, Transacao.data, ano, mes)
+    if competencia is not None:
+        query = query.filter(Transacao.competencia == competencia)
+    if cartao_id is not None:
+        query = query.filter(Transacao.cartao_id == cartao_id)
     return query.order_by(Transacao.data.desc(), Transacao.id.desc()).all()
 
 
-def criar_transacao(db: Session, usuario_id: int, dados: TransacaoCreate, tipo: TipoTransacao) -> Transacao:
-    transacao = Transacao(
-        tipo=tipo,
-        descricao=dados.descricao,
-        valor=dados.valor,
-        data=dados.data,
-        categoria_id=dados.categoria_id,
-        usuario_id=usuario_id,
-        competencia=dados.data.replace(day=1),
-        pago_em=dados.data,
-    )
-    db.add(transacao)
-    db.commit()
-    db.refresh(transacao)
-    return transacao
-
-
-def atualizar_transacao(db: Session, transacao: Transacao, dados: TransacaoUpdate, tipo: TipoTransacao) -> Transacao:
+def _aplicar_campos(
+    transacao: Transacao,
+    dados: TransacaoCreate,
+    escopo: Escopo,
+    categoria: Categoria,
+    cartao: Cartao | None,
+) -> None:
     transacao.descricao = dados.descricao
     transacao.valor = dados.valor
     transacao.data = dados.data
-    transacao.competencia = dados.data.replace(day=1)
-    transacao.categoria_id = dados.categoria_id
-    transacao.tipo = tipo
+    transacao.categoria_id = categoria.id
+    transacao.tipo = categoria.tipo
+    transacao.lar_id = escopo.lar_id if dados.da_casa else None
+    transacao.cartao_id = cartao.id if cartao else None
+    if cartao is not None:
+        # Compra no cartão: entra na fatura, quem paga é o titular.
+        transacao.competencia = competencia_da_compra(dados.data, cartao.dia_fechamento)
+        transacao.vencimento = None
+        transacao.pago_em = dados.data
+        transacao.pago_por = cartao.usuario_id
+        return
+    transacao.competencia = competencia_de(dados.data)
+    transacao.pago_por = dados.pago_por or transacao.pago_por or escopo.usuario_id
+    transacao.vencimento = dados.vencimento
+    if dados.vencimento is None:
+        transacao.pago_em = dados.data
+    elif transacao.id is None:
+        transacao.pago_em = None  # conta nova com vencimento nasce em aberto; numa edição o status é mantido
+
+
+def criar_transacao(
+    db: Session, escopo: Escopo, dados: TransacaoCreate, categoria: Categoria, cartao: Cartao | None
+) -> Transacao:
+    if dados.parcelas == 1:
+        transacao = Transacao(usuario_id=escopo.usuario_id)
+        _aplicar_campos(transacao, dados, escopo, categoria, cartao)
+        db.add(transacao)
+        db.commit()
+        db.refresh(transacao)
+        return transacao
+
+    grupo = uuid.uuid4()
+    valores = dividir_em_parcelas(dados.valor, dados.parcelas)
+    primeira = None
+    for i, valor in enumerate(valores):
+        mes = somar_meses(competencia_de(dados.data), i)
+        parcela = dados.model_copy(update={"valor": valor, "data": dia_no_mes(mes, dados.data.day)})
+        transacao = Transacao(
+            usuario_id=escopo.usuario_id,
+            parcela_grupo=grupo,
+            parcela_num=i + 1,
+            parcela_total=dados.parcelas,
+        )
+        _aplicar_campos(transacao, parcela, escopo, categoria, cartao)
+        db.add(transacao)
+        primeira = primeira or transacao
+    db.commit()
+    db.refresh(primeira)
+    return primeira
+
+
+def atualizar_transacao(
+    db: Session, transacao: Transacao, dados: TransacaoUpdate, escopo: Escopo, categoria: Categoria, cartao: Cartao | None
+) -> Transacao:
+    _aplicar_campos(transacao, dados, escopo, categoria, cartao)
     db.commit()
     db.refresh(transacao)
     return transacao
 
 
 def deletar_transacao(db: Session, transacao: Transacao) -> None:
-    db.delete(transacao)
+    if transacao.recorrencia_id is not None:
+        # Lançamento gerado por conta fixa: some deste mês sem ser recriado.
+        transacao.pulada = True
+    else:
+        db.delete(transacao)
     db.commit()
+
+
+def marcar_pagamento(db: Session, transacao: Transacao, pago_em: date | None) -> Transacao:
+    transacao.pago_em = pago_em
+    db.commit()
+    db.refresh(transacao)
+    return transacao

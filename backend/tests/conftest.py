@@ -63,3 +63,29 @@ def novo_usuario(client, nome: str, email: str, senha: str = "senha12345") -> di
     assert r.status_code == 201, r.text
     token = client.post("/auth/login", data={"username": email, "password": senha}).json()["access_token"]
     return {"id": r.json()["id"], "headers": {"Authorization": f"Bearer {token}"}}
+
+
+def juntar_no_lar(db, *usuario_ids: int) -> int:
+    from app.models import Lar, LarMembro
+    from app.models.lar import COR_PRIMEIRO_MEMBRO, COR_SEGUNDO_MEMBRO
+
+    lar = Lar(nome="Nossa casa")
+    db.add(lar)
+    db.flush()
+    for i, uid in enumerate(usuario_ids):
+        db.add(LarMembro(lar_id=lar.id, usuario_id=uid, cor=COR_PRIMEIRO_MEMBRO if i == 0 else COR_SEGUNDO_MEMBRO))
+    db.flush()
+    return lar.id
+
+
+def nova_categoria(client, usuario, nome="Mercado", tipo="DESPESA", **extra) -> int:
+    r = client.post("/categorias/", json={"nome": nome, "tipo": tipo, **extra}, headers=usuario["headers"])
+    assert r.status_code == 201, r.text
+    return r.json()["id"]
+
+
+def nova_transacao(client, usuario, categoria_id, valor="100.00", data="2026-12-03", **extra) -> dict:
+    corpo = {"descricao": extra.pop("descricao", "Lançamento"), "valor": valor, "data": data, "categoria_id": categoria_id, **extra}
+    r = client.post("/transacoes/", json=corpo, headers=usuario["headers"])
+    assert r.status_code == 201, r.text
+    return r.json()
