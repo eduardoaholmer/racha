@@ -1,6 +1,25 @@
+from app.models.acerto import Acerto
+from app.models.cartao import Cartao, FaturaPaga
 from app.models.categoria import Categoria
-from app.models.enums import TipoTransacao
+from app.models.convite import Convite
+from app.models.enums import PapelCategoria, RegraDivisao, TipoTransacao
+from app.models.lar import Lar, LarMembro
+from app.models.recorrencia import Recorrencia
 from app.models.transacao import Transacao
 from app.models.usuario import Usuario
 
-__all__ = ["Categoria", "TipoTransacao", "Transacao", "Usuario"]
+__all__ = [
+    "Acerto",
+    "Cartao",
+    "Categoria",
+    "Convite",
+    "FaturaPaga",
+    "Lar",
+    "LarMembro",
+    "PapelCategoria",
+    "Recorrencia",
+    "RegraDivisao",
+    "TipoTransacao",
+    "Transacao",
+    "Usuario",
+]

@@ -44,6 +44,8 @@ def criar_transacao(db: Session, usuario_id: int, dados: TransacaoCreate, tipo: 
         data=dados.data,
         categoria_id=dados.categoria_id,
         usuario_id=usuario_id,
+        competencia=dados.data.replace(day=1),
+        pago_em=dados.data,
     )
     db.add(transacao)
     db.commit()
@@ -55,6 +57,7 @@ def atualizar_transacao(db: Session, transacao: Transacao, dados: TransacaoUpdat
     transacao.descricao = dados.descricao
     transacao.valor = dados.valor
     transacao.data = dados.data
+    transacao.competencia = dados.data.replace(day=1)
     transacao.categoria_id = dados.categoria_id
     transacao.tipo = tipo
     db.commit()
