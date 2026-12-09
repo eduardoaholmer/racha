@@ -1,6 +1,7 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import competencia_opcional, get_db, get_escopo
@@ -11,6 +12,7 @@ from app.crud.transacao import (
     atualizar_transacao,
     criar_transacao,
     deletar_transacao,
+    get_por_client_id,
     get_transacao,
     listar_transacoes,
     marcar_pagamento,
@@ -54,9 +56,37 @@ def _obter_ou_404(db: Session, transacao_id: int, escopo: Escopo):
 
 
 @router.post("/", response_model=TransacaoResponse, status_code=status.HTTP_201_CREATED)
-def criar(dados: TransacaoCreate, db: Session = Depends(get_db), escopo: Escopo = Depends(get_escopo)):
+def criar(
+    dados: TransacaoCreate,
+    response: Response,
+    db: Session = Depends(get_db),
+    escopo: Escopo = Depends(get_escopo),
+):
+    """Com `client_id`, a criação é idempotente: reenviar devolve o lançamento já criado (200)."""
+    if dados.client_id is not None:
+        existente = _ja_enviado(db, dados.client_id, escopo, response)
+        if existente is not None:
+            return existente
     categoria, cartao = _validar(db, dados, escopo)
-    return criar_transacao(db, escopo, dados, categoria, cartao)
+    try:
+        return criar_transacao(db, escopo, dados, categoria, cartao)
+    except IntegrityError:
+        # Dois envios simultâneos com a mesma chave: o segundo perde a corrida e devolve o do primeiro.
+        db.rollback()
+        existente = _ja_enviado(db, dados.client_id, escopo, response) if dados.client_id else None
+        if existente is None:
+            raise
+        return existente
+
+
+def _ja_enviado(db: Session, client_id, escopo: Escopo, response: Response):
+    existente = get_por_client_id(db, client_id)
+    if existente is None:
+        return None
+    if existente.usuario_id != escopo.usuario_id:
+        raise _erro("Identificador de envio já usado", status.HTTP_409_CONFLICT)
+    response.status_code = status.HTTP_200_OK
+    return existente
 
 
 @router.get("/", response_model=list[TransacaoResponse])

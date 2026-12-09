@@ -1,3 +1,4 @@
+import uuid
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
@@ -37,6 +38,7 @@ class TransacaoCreate(BaseModel):
     vencimento: date | None = None
     cartao_id: int | None = None
     parcelas: int = Field(1, ge=1, le=48)
+    client_id: uuid.UUID | None = Field(None, description="Chave de idempotência gerada no aparelho (fila offline)")
 
 
 class TransacaoUpdate(TransacaoCreate):

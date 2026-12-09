@@ -7,8 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 from app.models.enums import RegraDivisao
 
-COR_PRIMEIRO_MEMBRO = "#4f46e5"
-COR_SEGUNDO_MEMBRO = "#fb923c"
+COR_PRIMEIRO_MEMBRO = "#c5f05a"  # lima da marca
+COR_SEGUNDO_MEMBRO = "#ff8c69"  # coral da marca
 MAX_MEMBROS = 2
 
 

@@ -27,7 +27,7 @@ def test_convite_cria_lar_e_parceiro_entra(client):
     r = client.post(f"/lar/convites/{codigo}/aceitar", headers=b["headers"])
     assert r.status_code == 200, r.text
     membros = r.json()["membros"]
-    assert [(m["nome"], m["cor"]) for m in membros] == [("Ana", "#4f46e5"), ("Bruno", "#fb923c")]
+    assert [(m["nome"], m["cor"]) for m in membros] == [("Ana", "#c5f05a"), ("Bruno", "#ff8c69")]
     assert [m["eu"] for m in membros] == [False, True]
     assert client.get("/auth/me", headers=b["headers"]).json()["lar_id"] == lar["id"]
 

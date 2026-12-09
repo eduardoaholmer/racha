@@ -1,0 +1,49 @@
+# Progresso
+
+Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste ou navegador).
+
+## Frente 1 — Identidade + PWA
+- [ ] Marca (nome, logo SVG, ícones PWA) e paleta dark-first
+- [ ] Tokens + fontes + componentes adaptados
+- [ ] Shell mobile: barra de abas, FAB, lançamento rápido
+- [ ] Manifest + service worker (precache do app, cache da API para leitura offline)
+- [ ] Fila offline de lançamentos com chave de idempotência (backend `client_id`)
+- [ ] Web Share Target (abre a importação)
+- [ ] Limpeza de cache ao sair (privacidade)
+- [ ] Verificação: Lighthouse PWA/a11y, celular, offline
+
+## Frente 2 — Importação
+- [ ] Parsers OFX e CSV (registro extensível por banco)
+- [ ] Pipeline com normalização, validação, dedup (hash/FITID) e rastreio por lote
+- [ ] Conciliação: contas fixas, fatura, Pix entre o casal (acerto), parcelas
+- [ ] Categorização: regras + classificador aprendido + confiança
+- [ ] Fila de revisão e aprendizado com correções
+- [ ] Detecção de assinaturas
+- [ ] Métricas reais (tempo, acerto) e arquivos de exemplo
+
+## Frente 4 — Notificações e agenda
+- [ ] Web Push (VAPID) e inscrições por dispositivo
+- [ ] Agendador de lembretes idempotente com retentativa
+- [ ] Preferências de notificação
+- [ ] Feed iCal com token privado revogável
+
+## Frente 3 — Automações
+- [ ] Motor de regras (condições/ações) e histórico de execuções
+- [ ] Sugestão de regras a partir das correções
+- [ ] Orçamentos por categoria com alertas
+- [ ] Fechamento mensal
+
+## Frente 5 — Assistente
+- [ ] Normalização, intenções, entidades, períodos
+- [ ] Consultas estruturadas + base de ajuda
+- [ ] Confiança, ambiguidade, fallback
+- [ ] Conjunto de avaliação com precisão medida
+
+## Frente 6 — Engenharia e portfólio
+- [ ] CI (GitHub Actions): lint, tipos, testes, build, auditoria de dependências
+- [ ] Imagem de produção única (API serve o front), health, logs estruturados, erros centralizados
+- [ ] Revisão de segurança (sessão, rate limit, cabeçalhos, exportação/exclusão de dados)
+- [ ] Seed de demonstração com vários meses
+- [ ] README EN + PT com screenshots/GIFs reais
+- [ ] docs/career (deep dive, entrevista, estudo, currículo)
+- [ ] Auditoria final com notas justificadas

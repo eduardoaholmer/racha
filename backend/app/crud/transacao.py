@@ -80,7 +80,7 @@ def criar_transacao(
     db: Session, escopo: Escopo, dados: TransacaoCreate, categoria: Categoria, cartao: Cartao | None
 ) -> Transacao:
     if dados.parcelas == 1:
-        transacao = Transacao(usuario_id=escopo.usuario_id)
+        transacao = Transacao(usuario_id=escopo.usuario_id, client_id=dados.client_id)
         _aplicar_campos(transacao, dados, escopo, categoria, cartao)
         db.add(transacao)
         db.commit()
@@ -98,6 +98,7 @@ def criar_transacao(
             parcela_grupo=grupo,
             parcela_num=i + 1,
             parcela_total=dados.parcelas,
+            client_id=dados.client_id if i == 0 else None,
         )
         _aplicar_campos(transacao, parcela, escopo, categoria, cartao)
         db.add(transacao)
@@ -105,6 +106,11 @@ def criar_transacao(
     db.commit()
     db.refresh(primeira)
     return primeira
+
+
+def get_por_client_id(db: Session, client_id) -> Transacao | None:
+    """Sem filtro de escopo de propósito: quem chama decide se o dono confere."""
+    return db.query(Transacao).options(joinedload(Transacao.categoria)).filter(Transacao.client_id == client_id).first()
 
 
 def atualizar_transacao(
