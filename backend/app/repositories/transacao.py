@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session, joinedload
 
-from app.crud.utils import filtrar_por_mes
+from app.repositories.utils import filtrar_por_mes
 from app.models.enums import TipoTransacao
 from app.models.transacao import Transacao
 from app.schemas.transacao import TransacaoCreate, TransacaoUpdate
@@ -46,22 +46,16 @@ def criar_transacao(db: Session, usuario_id: int, dados: TransacaoCreate, tipo: 
         usuario_id=usuario_id,
     )
     db.add(transacao)
-    db.commit()
-    db.refresh(transacao)
     return transacao
 
 
-def atualizar_transacao(db: Session, transacao: Transacao, dados: TransacaoUpdate, tipo: TipoTransacao) -> Transacao:
+def atualizar_transacao(transacao: Transacao, dados: TransacaoUpdate, tipo: TipoTransacao) -> None:
     transacao.descricao = dados.descricao
     transacao.valor = dados.valor
     transacao.data = dados.data
     transacao.categoria_id = dados.categoria_id
     transacao.tipo = tipo
-    db.commit()
-    db.refresh(transacao)
-    return transacao
 
 
 def deletar_transacao(db: Session, transacao: Transacao) -> None:
     db.delete(transacao)
-    db.commit()

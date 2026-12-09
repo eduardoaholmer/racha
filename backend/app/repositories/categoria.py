@@ -20,30 +20,15 @@ def listar_categorias(db: Session, usuario_id: int, tipo: TipoTransacao | None =
     return query.order_by(Categoria.nome).all()
 
 
-def existe_categoria_com_nome(db: Session, usuario_id: int, nome: str, tipo: TipoTransacao) -> bool:
-    return (
-        db.query(Categoria)
-        .filter(Categoria.usuario_id == usuario_id, Categoria.nome == nome, Categoria.tipo == tipo)
-        .first()
-        is not None
-    )
-
-
 def criar_categoria(db: Session, usuario_id: int, dados: CategoriaCreate) -> Categoria:
     categoria = Categoria(nome=dados.nome, tipo=dados.tipo, usuario_id=usuario_id)
     db.add(categoria)
-    db.commit()
-    db.refresh(categoria)
     return categoria
 
 
-def atualizar_categoria(db: Session, categoria: Categoria, dados: CategoriaUpdate) -> Categoria:
+def atualizar_categoria(categoria: Categoria, dados: CategoriaUpdate) -> None:
     categoria.nome = dados.nome
-    db.commit()
-    db.refresh(categoria)
-    return categoria
 
 
 def deletar_categoria(db: Session, categoria: Categoria) -> None:
     db.delete(categoria)
-    db.commit()

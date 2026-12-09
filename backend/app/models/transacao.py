@@ -1,11 +1,16 @@
 from datetime import date, datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Index, Numeric, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.models.enums import TipoTransacao
+
+if TYPE_CHECKING:
+    from app.models.categoria import Categoria
+    from app.models.usuario import Usuario
 
 
 class Transacao(Base):

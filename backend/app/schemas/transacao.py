@@ -18,7 +18,7 @@ class TransacaoCreate(BaseModel):
     descricao: str = Field(min_length=2, max_length=255)
     valor: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     data: date
-    categoria_id: int
+    categoria_id: int = Field(gt=0, le=2_147_483_647)
 
 
 class TransacaoUpdate(TransacaoCreate):
