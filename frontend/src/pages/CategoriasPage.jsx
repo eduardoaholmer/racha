@@ -1,162 +1,160 @@
-import { useEffect, useState } from "react";
-import {
-  atualizarCategoria,
-  criarCategoria,
-  excluirCategoria,
-  listarCategorias,
-} from "../api/categorias";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { atualizarCategoria, criarCategoria, excluirCategoria, listarCategorias } from "../api/categorias";
+import { Card, EstadoCard } from "../components/ui/Card";
+import { BotaoExcluir, CabecalhoPagina, Modal } from "../components/ui/Controles";
+import { ICONES, IconeCategoria } from "../components/ui/Icone";
+import { useAuth } from "../context/AuthContext";
+import { avisarAlteracao, useDados } from "../lib/useDados";
 
-const FORM_VAZIO = { nome: "", tipo: "DESPESA" };
+const PAPEIS = {
+  NENHUM: { rotulo: "Comum", ajuda: "" },
+  MORADIA: { rotulo: "Moradia", ajuda: "Entra no card Moradia (aluguel, condomínio, luz…)." },
+  RESERVA: { rotulo: "Reserva", ajuda: "Despesa paga aqui é dinheiro guardado; receita é resgate." },
+};
 
-function SkeletonLinhas({ colunas, quantidade = 6 }) {
-  return Array.from({ length: quantidade }, (_, i) => (
-    <tr key={i}>
-      {Array.from({ length: colunas }, (_, j) => (
-        <td key={j}>
-          <div className="skeleton skeleton-linha" style={{ width: j === 0 ? "65%" : "40%" }} />
-        </td>
-      ))}
-    </tr>
-  ));
-}
-
-export function CategoriasPage() {
-  const [categorias, setCategorias] = useState([]);
-  const [form, setForm] = useState(FORM_VAZIO);
-  const [editandoId, setEditandoId] = useState(null);
+function FormCategoria({ inicial, aoFechar }) {
+  const { lar } = useAuth();
+  const [f, setF] = useState({
+    nome: inicial?.nome ?? "",
+    tipo: inicial?.tipo ?? "DESPESA",
+    papel: inicial?.papel ?? "NENHUM",
+    icone: inicial?.icone ?? "",
+    da_casa: inicial?.da_casa ?? false,
+  });
   const [erro, setErro] = useState(null);
-  const [carregando, setCarregando] = useState(true);
+  const mudar = (c) => (e) => setF({ ...f, [c]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
 
-  async function carregar() {
-    setCarregando(true);
-    try {
-      setCategorias(await listarCategorias());
-    } catch (erro) {
-      setErro(erro.message);
-    } finally {
-      setCarregando(false);
-    }
-  }
-
-  useEffect(() => {
-    carregar();
-  }, []);
-
-  function iniciarEdicao(categoria) {
-    setEditandoId(categoria.id);
-    setForm({ nome: categoria.nome, tipo: categoria.tipo });
-  }
-
-  function cancelarEdicao() {
-    setEditandoId(null);
-    setForm(FORM_VAZIO);
-  }
-
-  async function handleSubmit(evento) {
-    evento.preventDefault();
+  async function salvar(e) {
+    e.preventDefault();
     setErro(null);
+    const corpo = { ...f, icone: f.icone || null };
     try {
-      if (editandoId) {
-        await atualizarCategoria(editandoId, { nome: form.nome });
-      } else {
-        await criarCategoria(form);
-      }
-      cancelarEdicao();
-      await carregar();
-    } catch (erro) {
-      setErro(erro.message);
-    }
-  }
-
-  async function handleExcluir(id) {
-    setErro(null);
-    try {
-      await excluirCategoria(id);
-      await carregar();
-    } catch (erro) {
-      setErro(erro.message);
+      if (inicial) await atualizarCategoria(inicial.id, { nome: corpo.nome, papel: corpo.papel, icone: corpo.icone });
+      else await criarCategoria(corpo);
+      avisarAlteracao();
+      aoFechar();
+    } catch (err) {
+      setErro(err.message);
     }
   }
 
   return (
-    <div className="pagina">
-      <h1>Categorias</h1>
-
-      <form className="card form-inline" onSubmit={handleSubmit}>
-        <label>
-          Nome
-          <input
-            value={form.nome}
-            onChange={(e) => setForm({ ...form, nome: e.target.value })}
-            required
-            minLength={2}
-            placeholder="Ex: Alimentação"
-            style={{ width: 220 }}
-          />
-        </label>
-        <label>
-          Tipo
-          <select
-            value={form.tipo}
-            onChange={(e) => setForm({ ...form, tipo: e.target.value })}
-            disabled={!!editandoId}
-            style={{ width: 130 }}
-          >
-            <option value="DESPESA">Despesa</option>
-            <option value="RECEITA">Receita</option>
-          </select>
-        </label>
-        <div style={{ display: "flex", gap: "0.5rem", alignSelf: "flex-end" }}>
-          <button type="submit">{editandoId ? "Salvar" : "Adicionar"}</button>
-          {editandoId && (
-            <button type="button" className="secundario" onClick={cancelarEdicao}>
-              Cancelar
-            </button>
-          )}
+    <Modal titulo={inicial ? "Editar categoria" : "Nova categoria"} aoFechar={aoFechar}>
+      <form className="pilha" style={{ gap: 16 }} onSubmit={salvar}>
+        {erro && <p className="mensagem-erro">{erro}</p>}
+        <div className="form-grade">
+          <label className="campo">
+            Nome
+            <input value={f.nome} onChange={mudar("nome")} required minLength={2} maxLength={80} />
+          </label>
+          <label className="campo">
+            Tipo
+            <select value={f.tipo} onChange={mudar("tipo")} disabled={Boolean(inicial)}>
+              <option value="DESPESA">Despesa</option>
+              <option value="RECEITA">Receita</option>
+            </select>
+          </label>
+          <label className="campo">
+            Papel
+            <select value={f.papel} onChange={mudar("papel")}>
+              {Object.entries(PAPEIS).map(([v, p]) => (
+                <option key={v} value={v}>
+                  {p.rotulo}
+                </option>
+              ))}
+            </select>
+            {PAPEIS[f.papel].ajuda && <span className="campo-ajuda">{PAPEIS[f.papel].ajuda}</span>}
+          </label>
+          <label className="campo">
+            Ícone
+            <select value={f.icone} onChange={mudar("icone")}>
+              <option value="">Nenhum</option>
+              {Object.entries(ICONES).map(([v, i]) => (
+                <option key={v} value={v}>
+                  {i.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {lar && !inicial && (
+          <label className="campo campo-check">
+            <input type="checkbox" checked={f.da_casa} onChange={mudar("da_casa")} />
+            Categoria da casa (os dois usam)
+          </label>
+        )}
+        <div className="form-acoes">
+          <button type="button" className="btn" onClick={aoFechar}>Cancelar</button>
+          <button type="submit" className="btn btn-primario">Salvar</button>
         </div>
       </form>
+    </Modal>
+  );
+}
 
-      {erro && <p className="mensagem-erro">{erro}</p>}
+export function CategoriasPage() {
+  const lista = useDados(() => listarCategorias(), []);
+  const [form, setForm] = useState(null);
 
-      <div className="card" style={{ marginBottom: 0 }}>
-        <table className="tabela">
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Tipo</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {carregando ? (
-              <SkeletonLinhas colunas={3} quantidade={6} />
-            ) : categorias.length === 0 ? (
-              <tr className="tabela-vazia">
-                <td colSpan={3}>Nenhuma categoria cadastrada ainda.</td>
-              </tr>
-            ) : (
-              categorias.map((categoria) => (
-                <tr key={categoria.id}>
-                  <td>{categoria.nome}</td>
-                  <td>
-                    <span className={`badge badge-${categoria.tipo.toLowerCase()}`}>
-                      {categoria.tipo === "RECEITA" ? "Receita" : "Despesa"}
-                    </span>
-                  </td>
-                  <td className="acoes">
-                    <button className="link" onClick={() => iniciarEdicao(categoria)}>
-                      Editar
-                    </button>
-                    <button className="link perigo" onClick={() => handleExcluir(categoria.id)}>
-                      Excluir
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+  return (
+    <>
+      <CabecalhoPagina titulo="Categorias" subtitulo="O papel diz se a categoria conta como moradia ou reserva.">
+        <button type="button" className="btn btn-primario" onClick={() => setForm("nova")}>
+          <Plus size={16} aria-hidden="true" /> Nova categoria
+        </button>
+      </CabecalhoPagina>
+      <Card>
+        <EstadoCard {...lista} />
+        {lista.dados &&
+          (lista.dados.length === 0 ? (
+            <p className="vazio">Nenhuma categoria. Comece por Salário (receita), Moradia e Mercado (despesas).</p>
+          ) : (
+            <div className="tabela-caixa">
+              <table className="tabela">
+                <thead>
+                  <tr>
+                    <th>Categoria</th>
+                    <th>Tipo</th>
+                    <th>Papel</th>
+                    <th className="dir">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lista.dados.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <span className="item-icone">
+                          <span className="icone-quadrado">
+                            <IconeCategoria nome={c.icone} />
+                          </span>
+                          <span style={{ fontWeight: 600 }}>{c.nome}</span>
+                          {c.da_casa && <span className="pilula pilula-p pilula-neutra">casa</span>}
+                        </span>
+                      </td>
+                      <td className={c.tipo === "RECEITA" ? "receita" : undefined}>{c.tipo === "RECEITA" ? "Receita" : "Despesa"}</td>
+                      <td>{PAPEIS[c.papel].rotulo}</td>
+                      <td>
+                        <div className="acoes">
+                          <button type="button" className="btn btn-p btn-fantasma" onClick={() => setForm(c)}>
+                            Editar
+                          </button>
+                          <BotaoExcluir
+                            aoConfirmar={async () => {
+                              await excluirCategoria(c.id);
+                              avisarAlteracao();
+                            }}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+      </Card>
+      {form && <FormCategoria inicial={form === "nova" ? null : form} aoFechar={() => setForm(null)} />}
+    </>
   );
 }

@@ -1,11 +1,17 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { CartoesPage } from "./pages/CartoesPage";
 import { CategoriasPage } from "./pages/CategoriasPage";
-import { DashboardPage } from "./pages/DashboardPage";
+import { ContasDaCasaPage } from "./pages/ContasDaCasaPage";
+import { ConvitePage } from "./pages/ConvitePage";
 import { LoginPage } from "./pages/LoginPage";
+import { NossaCasaPage } from "./pages/NossaCasaPage";
+import { NossaRendaPage } from "./pages/NossaRendaPage";
+import { NossaReservaPage } from "./pages/NossaReservaPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { TransacoesPage } from "./pages/TransacoesPage";
+import { VisaoGeralPage } from "./pages/visao-geral/VisaoGeralPage";
 
 export default function App() {
   return (
@@ -15,9 +21,15 @@ export default function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/categorias" element={<CategoriasPage />} />
+          <Route path="/" element={<VisaoGeralPage />} />
           <Route path="/transacoes" element={<TransacoesPage />} />
+          <Route path="/cartoes" element={<CartoesPage />} />
+          <Route path="/casa" element={<NossaCasaPage />} />
+          <Route path="/reserva" element={<NossaReservaPage />} />
+          <Route path="/renda" element={<NossaRendaPage />} />
+          <Route path="/categorias" element={<CategoriasPage />} />
+          <Route path="/contas" element={<ContasDaCasaPage />} />
+          <Route path="/convite/:codigo" element={<ConvitePage />} />
         </Route>
       </Route>
 
