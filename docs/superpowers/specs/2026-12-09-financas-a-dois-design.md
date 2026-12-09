@@ -64,8 +64,10 @@ Transformar o controle financeiro pessoal num app de finanças de casal: duas pe
 |---|---|
 | Salário | Σ receitas pessoais do usuário na competência |
 | Metade da casa | parte justa do usuário nas despesas da casa (seção 4) |
-| Contas pessoais | Σ despesas pessoais com vencimento, fora de cartão + Σ faturas dos cartões pessoais do usuário |
+| Contas pessoais | Σ despesas pessoais (`lar_id` nulo) do usuário com vencimento **ou** no cartão — compras da casa no cartão já estão em "metade da casa" |
 | Dia a dia | max(`orcamento_dia_a_dia`, Σ despesas pessoais sem vencimento e sem cartão) |
+
+**Competência**: toda transação ganha `competencia` (1º dia do mês a que pertence). Lançamento comum = mês da `data`; compra no cartão = mês da fatura; recorrência = mês gerado. Todas as leituras por mês filtram por `competencia`.
 | Sobra | salário − as três acima |
 
 Cada linha com % sobre o salário (0 se salário = 0). Página **Nossa renda** lista receitas e recorrências de receita.
