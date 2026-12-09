@@ -9,6 +9,7 @@ from app.core.security import hash_senha
 from app.db.session import SessionLocal
 from app.models import Categoria, TipoTransacao, Transacao, Usuario
 
+NOME_DEMO = "Ana Ribeiro"
 EMAIL_DEMO = "demo@example.com"
 SENHA_DEMO = "ControleDemo2026!"
 MESES_HISTORICO = 6
@@ -54,12 +55,12 @@ def _mes_anterior(ano: int, mes: int, meses_atras: int) -> tuple[int, int]:
 def criar_demonstracao(db: Session, hoje: date) -> bool:
     """Cria a conta fictícia com seis meses de histórico terminando no mês de `hoje`.
 
-    No mês atual, os lançamentos com dia posterior a `hoje` ficam datados em `hoje`,
-    para que os totais sejam sempre os mesmos e nenhuma data fique no futuro.
+    No mês atual, os dias são comprimidos proporcionalmente até `hoje`. Assim os totais
+    são sempre os mesmos, a ordem dos lançamentos se mantém e nenhuma data fica no futuro.
     """
     usuario_id = db.execute(
         insert(Usuario)
-        .values(nome="Conta de demonstração", email=EMAIL_DEMO, senha_hash=hash_senha(SENHA_DEMO))
+        .values(nome=NOME_DEMO, email=EMAIL_DEMO, senha_hash=hash_senha(SENHA_DEMO))
         .on_conflict_do_nothing(index_elements=[Usuario.email])
         .returning(Usuario.id)
     ).scalar_one_or_none()
@@ -78,9 +79,9 @@ def criar_demonstracao(db: Session, hoje: date) -> bool:
             valor = valores[posicao]
             if valor is None:
                 continue
-            data = date(ano, mes, dia)
             if meses_atras == 0:
-                data = min(data, hoje)
+                dia = max(1, min(hoje.day, round(dia * hoje.day / 28)))
+            data = date(ano, mes, dia)
             categoria = categorias[nome_categoria]
             db.add(
                 Transacao(
