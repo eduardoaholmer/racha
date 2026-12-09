@@ -7,13 +7,13 @@ def criar_categoria(client, headers, nome="Salário", tipo="RECEITA"):
     return resposta.json()["id"]
 
 
-def criar_transacao(client, headers, categoria_id, valor="123.45"):
+def criar_transacao(client, headers, categoria_id, valor="123.45", data="2026-02-05"):
     resposta = client.post(
         "/transacoes/",
         json={
             "descricao": "Movimentação teste",
             "valor": valor,
-            "data": "2026-02-05",
+            "data": data,
             "categoria_id": categoria_id,
         },
         headers=headers,
@@ -103,6 +103,34 @@ def test_dashboard_filtra_mes_e_calcula_saldo(client, autenticar):
     assert client.get("/dashboard/ultimas-movimentacoes?ano=2026&mes=3", headers=headers).json() == []
 
 
+def test_evolucao_preenche_meses_sem_lancamentos(client, autenticar):
+    headers = autenticar()
+    receita = criar_categoria(client, headers)
+    despesa = criar_categoria(client, headers, nome="Mercado", tipo="DESPESA")
+    criar_transacao(client, headers, receita, valor="1000.00", data="2025-12-05")
+    criar_transacao(client, headers, despesa, valor="250.50", data="2026-02-10")
+    criar_transacao(client, headers, despesa, valor="49.50", data="2026-02-28")
+    criar_transacao(client, headers, despesa, valor="999.00", data="2026-03-01")
+
+    resposta = client.get("/dashboard/evolucao?ano=2026&mes=2&meses=4", headers=headers)
+    assert resposta.status_code == 200
+    assert resposta.json() == [
+        {"ano": 2025, "mes": 11, "total_receitas": "0.00", "total_despesas": "0.00", "saldo": "0.00"},
+        {"ano": 2025, "mes": 12, "total_receitas": "1000.00", "total_despesas": "0.00", "saldo": "1000.00"},
+        {"ano": 2026, "mes": 1, "total_receitas": "0.00", "total_despesas": "0.00", "saldo": "0.00"},
+        {"ano": 2026, "mes": 2, "total_receitas": "0.00", "total_despesas": "300.00", "saldo": "-300.00"},
+    ]
+
+
+def test_evolucao_isola_contas(client, autenticar):
+    primeira = autenticar(email="primeira@example.com")
+    segunda = autenticar(email="segunda@example.com")
+    criar_transacao(client, primeira, criar_categoria(client, primeira))
+
+    serie = client.get("/dashboard/evolucao?ano=2026&mes=2&meses=1", headers=segunda).json()
+    assert serie == [{"ano": 2026, "mes": 2, "total_receitas": "0.00", "total_despesas": "0.00", "saldo": "0.00"}]
+
+
 @pytest.mark.parametrize(
     "endpoint",
     [
@@ -111,6 +139,9 @@ def test_dashboard_filtra_mes_e_calcula_saldo(client, autenticar):
         "/dashboard/resumo?ano=0&mes=2",
         "/dashboard/resumo?ano=2026",
         "/dashboard/ultimas-movimentacoes?limite=-1",
+        "/dashboard/evolucao?meses=0",
+        "/dashboard/evolucao?meses=25",
+        "/dashboard/evolucao?ano=2026",
     ],
 )
 def test_parametros_invalidos_retornam_422(client, autenticar, endpoint):

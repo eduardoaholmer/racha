@@ -4,7 +4,7 @@ from fastapi import APIRouter, Query
 
 from app.api.deps import PeriodoFiltro, Sessao, UsuarioAtual
 from app.models.transacao import Transacao
-from app.schemas.dashboard import GastoPorCategoria, ResumoResponse
+from app.schemas.dashboard import EvolucaoMensal, GastoPorCategoria, ResumoResponse
 from app.schemas.transacao import TransacaoResponse
 from app.services import dashboard
 
@@ -29,3 +29,14 @@ def ultimas(
     limite: Annotated[int, Query(ge=1, le=100)] = 10,
 ) -> list[Transacao]:
     return dashboard.ultimas(db, usuario.id, limite, periodo.ano, periodo.mes)
+
+
+@router.get("/evolucao", response_model=list[EvolucaoMensal])
+def evolucao(
+    db: Sessao,
+    usuario: UsuarioAtual,
+    periodo: PeriodoFiltro,
+    meses: Annotated[int, Query(ge=1, le=24)] = 6,
+) -> list[EvolucaoMensal]:
+    """Receitas, despesas e saldo dos últimos `meses` meses, terminando no período informado."""
+    return dashboard.evolucao(db, usuario.id, periodo.ano, periodo.mes, meses)

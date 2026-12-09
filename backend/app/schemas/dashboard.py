@@ -12,3 +12,11 @@ class ResumoResponse(BaseModel):
 class GastoPorCategoria(BaseModel):
     categoria: str
     total: Decimal
+
+
+class EvolucaoMensal(BaseModel):
+    ano: int
+    mes: int
+    total_receitas: Decimal
+    total_despesas: Decimal
+    saldo: Decimal

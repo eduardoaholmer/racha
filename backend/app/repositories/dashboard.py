@@ -1,12 +1,13 @@
+from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import func
+from sqlalchemy import Integer, cast, extract, func
 from sqlalchemy.orm import Session, joinedload
 
-from app.repositories.utils import filtrar_por_mes
 from app.models.categoria import Categoria
 from app.models.enums import TipoTransacao
 from app.models.transacao import Transacao
+from app.repositories.utils import filtrar_por_mes
 
 
 def totais_por_tipo(
@@ -38,3 +39,16 @@ def ultimas_movimentacoes(
     )
     query = filtrar_por_mes(query, Transacao.data, ano, mes)
     return query.order_by(Transacao.data.desc(), Transacao.id.desc()).limit(limite).all()
+
+
+def totais_mensais(
+    db: Session, usuario_id: int, inicio: date, fim: date
+) -> list[tuple[int, int, TipoTransacao, Decimal]]:
+    ano = cast(extract("year", Transacao.data), Integer)
+    mes = cast(extract("month", Transacao.data), Integer)
+    query = (
+        db.query(ano, mes, Transacao.tipo, func.sum(Transacao.valor))
+        .filter(Transacao.usuario_id == usuario_id, Transacao.data >= inicio, Transacao.data <= fim)
+        .group_by(ano, mes, Transacao.tipo)
+    )
+    return [(linha_ano, linha_mes, tipo, total) for linha_ano, linha_mes, tipo, total in query.all()]
