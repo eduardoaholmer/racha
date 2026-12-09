@@ -92,11 +92,15 @@ def chave_estabelecimento(descricao_normalizada: str) -> str:
 
 
 def similaridade(a: str, b: str) -> float:
-    """Jaccard entre conjuntos de tokens significativos."""
+    """Coeficiente de sobreposição: |A∩B| / min(|A|, |B|) entre tokens significativos.
+
+    Melhor que Jaccard quando uma descrição é a versão curta da outra ("condominio" vs
+    "condominio edificio exemplo" → 1,0; Jaccard daria 0,33 e perderia a duplicata).
+    """
     ta, tb = set(tokens(a)), set(tokens(b))
     if not ta or not tb:
         return 0.0
-    return len(ta & tb) / len(ta | tb)
+    return len(ta & tb) / min(len(ta), len(tb))
 
 
 def hash_dedup(usuario_id: int, conta: str, data: date, valor: Decimal, descricao_normalizada: str, ocorrencia: int, fitid: str | None) -> str:

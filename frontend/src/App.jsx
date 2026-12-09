@@ -9,6 +9,7 @@ import { ContasDoMesPage } from "./pages/ContasDoMesPage";
 import { ConvitePage } from "./pages/ConvitePage";
 import { useToast } from "./context/ToastContext";
 import { iniciarPwa } from "./lib/pwa";
+import { ImportarPage } from "./pages/ImportarPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NossaCasaPage } from "./pages/NossaCasaPage";
 import { NossaRendaPage } from "./pages/NossaRendaPage";
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/categorias" element={<CategoriasPage />} />
           <Route path="/contas" element={<ContasDaCasaPage />} />
           <Route path="/contas-do-mes" element={<ContasDoMesPage />} />
+          <Route path="/importar" element={<ImportarPage />} />
           <Route path="/convite/:codigo" element={<ConvitePage />} />
         </Route>
       </Route>

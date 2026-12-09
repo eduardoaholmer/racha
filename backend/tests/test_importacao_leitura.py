@@ -100,4 +100,5 @@ def test_hash_dedup_distingue_ocorrencias_e_prefere_fitid():
 
 def test_similaridade():
     assert similaridade("supermercado bom preco", "bom preco supermercado") == 1.0
+    assert similaridade("condominio", "condominio edificio exemplo") == 1.0  # versão curta da mesma coisa
     assert similaridade("uber trip", "ifood") == 0.0

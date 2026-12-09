@@ -111,6 +111,10 @@ def test_renda_parcela_e_duplicado_manual():
     assert (parcela.tipo, parcela.alvo_id) == ("parcela", 30)
     dup = conciliar(item("Compra no débito - SUPERMERCADO BOM PRECO", "-212.45", dia=4), ctx, set())
     assert (dup.tipo, dup.alvo_id) == ("duplicado", 31)
+    ctx.existentes.append(LancamentoExistente(32, date(2026, 12, 5), D("1580.00"), "condominio", "condominio"))
+    ctx.__post_init__()
+    curto = conciliar(item("Pagamento de boleto - CONDOMINIO EDIFICIO EXEMPLO", "-1580.00", dia=5), ctx, set())
+    assert (curto.tipo, curto.alvo_id) == ("duplicado", 32)
     assert conciliar(item("SUPERMERCADO BOM PRECO", "-212.45", dia=10), ctx, set()) is None  # longe demais
 
 

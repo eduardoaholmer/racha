@@ -3,6 +3,7 @@ import {
   CreditCard,
   Database,
   FileText,
+  FileUp,
   House,
   LayoutGrid,
   LogOut,
@@ -24,6 +25,7 @@ const GRUPOS = [
     itens: [
       { para: "/", rotulo: "Visão geral", icone: LayoutGrid, exato: true },
       { para: "/transacoes", rotulo: "Transações", icone: ArrowLeftRight },
+      { para: "/importar", rotulo: "Importar extrato", icone: FileUp },
       { para: "/cartoes", rotulo: "Cartões", icone: CreditCard },
       { para: "/casa", rotulo: "Nossa casa", icone: House },
       { para: "/reserva", rotulo: "Nossa reserva", icone: Database },

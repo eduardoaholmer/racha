@@ -193,7 +193,7 @@ def _parcela_ou_duplicado(item: ItemExtrato, ctx: Contexto, usados: set) -> Conc
         if dias <= JANELA_DIAS_DUPLICADO and parecido:
             pontuacao = 0.9 - dias * 0.1
             if melhor is None or pontuacao > melhor.pontuacao:
-                melhor = Conciliacao("duplicado", e.transacao_id, f"Você já lançou isso à mão em {_dm(e.data)}", pontuacao)
+                melhor = Conciliacao("duplicado", e.transacao_id, f"Já existe um lançamento igual em {_dm(e.data)}", pontuacao)
     return melhor
 
 

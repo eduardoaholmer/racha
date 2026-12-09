@@ -27,7 +27,7 @@ Cada etapa é uma função pura em `backend/app/importacao/`; `pipeline.py` orqu
 
 ### 3. Validação por linha e falhas parciais
 - Data ou valor que não se lê, ou descrição vazia, viram item `invalido` com motivo. **O resto do arquivo continua.**
-- Erro inesperado no meio do pipeline: rollback do lote inteiro, que fica com status `falhou` e a mensagem, gravado numa transação separada. Nunca sobra meio lote no banco.
+- Erro inesperado no meio do pipeline: rollback da transação inteira, sem nenhum efeito gravado. O erro vai para o log sem conteúdo do extrato, e a pessoa pode reenviar o arquivo. Nunca sobra meio lote no banco.
 
 ### 4. Normalização
 - Descrição sem acento, minúscula e sem ruído: prefixos (`compra cartao`, `pix enviado`, `pag*`), datas, sequências numéricas longas e o marcador de parcela.

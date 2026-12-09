@@ -442,3 +442,17 @@ button, input, select { font: inherit; color: inherit; }
   .modal::before { content: ""; align-self: center; width: 40px; height: 4px; border-radius: 999px; background: var(--border); }
   @keyframes folha { from { transform: translateY(40%); opacity: 0.4; } to { transform: none; opacity: 1; } }
 }
+
+/* ===== Importação ===== */
+.zona-arquivo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 120px; padding: 18px; border: 1.5px dashed var(--border); border-radius: var(--raio); background: var(--surface-2); color: var(--text-2); text-align: center; cursor: pointer; }
+.zona-arquivo:hover, .zona-arquivo:focus-within { border-color: var(--accent-ink); color: var(--text); }
+.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+.numero-bloco { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.numero-bloco .num { font-size: 20px; font-weight: 700; }
+.lista-itens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lista-itens > li { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--divider); font-size: 14px; }
+.lista-itens > li:last-child { border-bottom: 0; }
+.revisao { gap: 10px !important; }
+.confianca { height: 4px; border-radius: 999px; background: var(--trilho); overflow: hidden; }
+.confianca > div { height: 100%; background: var(--accent); border-radius: 999px; }
+.btn-link-texto { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; padding: 0; font-size: 14px; min-height: 44px; justify-content: center; }

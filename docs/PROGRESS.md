@@ -14,13 +14,15 @@ Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste o
 - [ ] Lighthouse (feito na Frente 6, sobre o build de produção)
 
 ## Frente 2 — Importação
-- [ ] Parsers OFX e CSV (registro extensível por banco)
-- [ ] Pipeline com normalização, validação, dedup (hash/FITID) e rastreio por lote
-- [ ] Conciliação: contas fixas, fatura, Pix entre o casal (acerto), parcelas
-- [ ] Categorização: regras + classificador aprendido + confiança
-- [ ] Fila de revisão e aprendizado com correções
-- [ ] Detecção de assinaturas
-- [ ] Métricas reais (tempo, acerto) e arquivos de exemplo
+- [x] Parsers OFX e CSV (registro extensível por banco)
+- [x] Pipeline com normalização, validação, dedup (hash/FITID) e rastreio por lote
+- [x] Conciliação: contas fixas, fatura, Pix entre o casal (acerto), parcelas
+- [x] Categorização: regras + classificador aprendido + confiança
+- [x] Fila de revisão e aprendizado com correções
+- [x] Detecção de assinaturas
+- [x] Métricas reais (tempo, acerto) e arquivos de exemplo — ver `docs/TESTING.md`
+- [x] Tela de importação + revisão + desfazer, verificada no Chrome (inclusive via share target)
+- [ ] Regras do usuário plugadas na cascata (Frente 3)
 
 ## Frente 4 — Notificações e agenda
 - [ ] Web Push (VAPID) e inscrições por dispositivo

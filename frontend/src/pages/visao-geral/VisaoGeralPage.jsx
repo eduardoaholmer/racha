@@ -1,3 +1,4 @@
+import { AssinaturasCard } from "./AssinaturasCard";
 import { CartoesCard } from "./CartoesCard";
 import { ContasPagarCard } from "./ContasPagarCard";
 import { DestaquesCard } from "./DestaquesCard";
@@ -19,6 +20,7 @@ export function VisaoGeralPage() {
       <div className="visao-dir">
         <ContasPagarCard />
         <MoradiaCard />
+        <AssinaturasCard />
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import {
   Database,
   Download,
   FileText,
+  FileUp,
   House,
   LayoutGrid,
   LogOut,
@@ -25,6 +26,7 @@ import { LancamentoRapido } from "./LancamentoRapido";
 import { Modal } from "./ui/Controles";
 
 export const PAGINAS_EXTRAS = [
+  { para: "/importar", rotulo: "Importar extrato", icone: FileUp },
   { para: "/cartoes", rotulo: "Cartões", icone: CreditCard },
   { para: "/casa", rotulo: "Nossa casa", icone: House },
   { para: "/reserva", rotulo: "Nossa reserva", icone: Database },
