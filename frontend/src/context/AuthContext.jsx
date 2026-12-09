@@ -1,8 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import * as authApi from "../api/auth";
 import { definirToken } from "../api/client";
-
-const AuthContext = createContext(null);
+import { AuthContext } from "./auth";
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
@@ -32,13 +31,5 @@ export function AuthProvider({ children }) {
     setUsuario(null);
   }
 
-  return (
-    <AuthContext.Provider value={{ usuario, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
+  return <AuthContext.Provider value={{ usuario, login, logout }}>{children}</AuthContext.Provider>;
 }

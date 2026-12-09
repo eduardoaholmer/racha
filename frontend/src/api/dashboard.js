@@ -24,3 +24,9 @@ export function obterUltimasMovimentacoes(ano, mes, limite, signal) {
   params.set("limite", limite);
   return api.get(`/dashboard/ultimas-movimentacoes?${params}`, signal);
 }
+
+export function obterEvolucao(ano, mes, meses, signal) {
+  const params = queryMes(ano, mes);
+  params.set("meses", meses);
+  return api.get(`/dashboard/evolucao?${params}`, signal);
+}

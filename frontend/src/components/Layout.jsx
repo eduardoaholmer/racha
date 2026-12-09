@@ -1,41 +1,86 @@
+import { ArrowLeftRight, LayoutDashboard, LogOut, Moon, Sun, Tags } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/auth";
+import { useTema } from "../lib/tema";
+import { Logo } from "./ui/Logo";
+
+const NAVEGACAO = [
+  { para: "/", rotulo: "Painel", icone: LayoutDashboard, end: true },
+  { para: "/transacoes", rotulo: "Transações", icone: ArrowLeftRight },
+  { para: "/categorias", rotulo: "Categorias", icone: Tags },
+];
+
+function BotaoTema({ comRotulo = false }) {
+  const { tema, alternar } = useTema();
+  const escuro = tema === "escuro";
+  const rotulo = escuro ? "Usar tema claro" : "Usar tema escuro";
+  return (
+    <button type="button" className="botao-tema" onClick={alternar} aria-label={rotulo} title={rotulo}>
+      {escuro ? <Sun size={18} /> : <Moon size={18} />}
+      {comRotulo && <span>{escuro ? "Tema claro" : "Tema escuro"}</span>}
+    </button>
+  );
+}
 
 export function Layout() {
   const { usuario, logout } = useAuth();
-  const inicial = usuario?.nome?.charAt(0).toUpperCase() ?? "?";
+  const inicial = usuario?.nome?.trim().charAt(0).toUpperCase() ?? "?";
 
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <div className="app-logo">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10" />
-            <line x1="12" y1="20" x2="12" y2="4" />
-            <line x1="6" y1="20" x2="6" y2="14" />
-          </svg>
-          <span className="app-title">Controle Financeiro</span>
-        </div>
-        <nav className="app-nav">
-          <NavLink to="/" end>Dashboard</NavLink>
-          <NavLink to="/categorias">Categorias</NavLink>
-          <NavLink to="/transacoes">Transações</NavLink>
+    <div className="app">
+      <a className="pular-conteudo" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+
+      <aside className="barra-lateral">
+        <Logo />
+        <nav className="navegacao" aria-label="Principal">
+          {NAVEGACAO.map(({ para, rotulo, icone: Icone, end }) => (
+            <NavLink key={para} to={para} end={end}>
+              <Icone size={19} />
+              <span>{rotulo}</span>
+            </NavLink>
+          ))}
         </nav>
-        <div className="app-user">
-          <span className="app-user-nome">{usuario?.nome}</span>
-          <div className="avatar" title={usuario?.nome}>{inicial}</div>
-          <button
-            onClick={logout}
-            className="secundario"
-            style={{ fontSize: "0.82rem", padding: "0.35rem 0.75rem" }}
-          >
-            Sair
+        <div className="barra-lateral-rodape">
+          <BotaoTema comRotulo />
+          <div className="perfil">
+            <span className="avatar" aria-hidden="true">
+              {inicial}
+            </span>
+            <span className="perfil-dados">
+              <strong>{usuario?.nome}</strong>
+              <small>{usuario?.email}</small>
+            </span>
+            <button type="button" className="botao-icone" onClick={logout} aria-label="Sair" title="Sair">
+              <LogOut size={18} />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <header className="topo-movel">
+        <Logo />
+        <div className="topo-movel-acoes">
+          <BotaoTema />
+          <button type="button" className="botao-icone" onClick={logout} aria-label="Sair" title="Sair">
+            <LogOut size={18} />
           </button>
         </div>
       </header>
-      <main className="app-content">
+
+      <main className="conteudo" id="conteudo">
         <Outlet />
       </main>
+
+      <nav className="abas-movel" aria-label="Principal">
+        {NAVEGACAO.map(({ para, rotulo, icone: Icone, end }) => (
+          <NavLink key={para} to={para} end={end}>
+            <Icone size={20} />
+            <span>{rotulo}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

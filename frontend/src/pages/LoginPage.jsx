@@ -1,6 +1,9 @@
+import { ArrowRight, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { AuthLayout } from "../components/AuthLayout";
+import { useAuth } from "../context/auth";
+import { DEMO_HABILITADA, EMAIL_DEMO, SENHA_DEMO } from "../lib/demo";
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -8,42 +11,80 @@ export function LoginPage() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState(null);
-  const [enviando, setEnviando] = useState(false);
+  const [enviando, setEnviando] = useState(null);
 
-  async function handleSubmit(evento) {
-    evento.preventDefault();
+  async function entrar(credenciais, origem) {
     setErro(null);
-    setEnviando(true);
+    setEnviando(origem);
     try {
-      await login(email, senha);
+      await login(credenciais.email, credenciais.senha);
       navigate("/");
     } catch (erro) {
       setErro(erro.message);
-    } finally {
-      setEnviando(false);
+      setEnviando(null);
     }
   }
 
+  function handleSubmit(evento) {
+    evento.preventDefault();
+    entrar({ email, senha }, "formulario");
+  }
+
   return (
-    <div className="pagina-auth">
-      <form className="card form-auth" onSubmit={handleSubmit}>
-        <h1>Entrar</h1>
-        {erro && <p className="mensagem-erro">{erro}</p>}
-        <label>
-          E-mail
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+    <AuthLayout titulo="Bem-vindo de volta" subtitulo="Entre para acompanhar suas receitas e despesas.">
+      {DEMO_HABILITADA && (
+        <>
+          <button
+            type="button"
+            className="botao demo"
+            onClick={() => entrar({ email: EMAIL_DEMO, senha: SENHA_DEMO }, "demo")}
+            disabled={enviando !== null}
+          >
+            <Sparkles size={18} />
+            {enviando === "demo" ? "Abrindo a demonstração…" : "Explorar com dados de demonstração"}
+          </button>
+          <div className="divisor">
+            <span>ou entre com sua conta</span>
+          </div>
+        </>
+      )}
+
+      <form className="formulario" onSubmit={handleSubmit}>
+        {erro && (
+          <p className="alerta" role="alert">
+            {erro}
+          </p>
+        )}
+        <label className="campo">
+          <span>E-mail</span>
+          <input
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="voce@exemplo.com"
+            required
+          />
         </label>
-        <label>
-          Senha
-          <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} required />
+        <label className="campo">
+          <span>Senha</span>
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            required
+          />
         </label>
-        <button type="submit" disabled={enviando}>
-          {enviando ? "Entrando..." : "Entrar"}
+        <button type="submit" className="botao primario largo" disabled={enviando !== null}>
+          {enviando === "formulario" ? "Entrando…" : "Entrar"}
+          <ArrowRight size={18} />
         </button>
-        <p>
-          Não tem conta? <Link to="/cadastro">Cadastre-se</Link>
-        </p>
       </form>
-    </div>
+
+      <p className="auth-alternativa">
+        Ainda não tem conta? <Link to="/cadastro">Crie uma agora</Link>
+      </p>
+    </AuthLayout>
   );
 }
