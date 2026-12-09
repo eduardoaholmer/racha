@@ -344,8 +344,8 @@ button, input, select { font: inherit; color: inherit; }
 
 /* ===== Telas estreitas ===== */
 @media (max-width: 860px) {
-  .sidebar { position: static; height: auto; max-width: none; flex-basis: 100%; padding: 16px; gap: 16px; border-right: 0; border-bottom: 1px solid var(--border); }
-  .nav { flex-direction: row; gap: 4px; overflow-x: auto; }
+  .sidebar { position: static; height: auto; max-width: none; min-width: 0; flex-basis: 100%; padding: 16px; gap: 16px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .nav { flex-direction: row; gap: 4px; overflow-x: auto; min-width: 0; }
   .nav-grupo { flex-direction: row; }
   .nav-titulo { display: none; }
   .nav-lista { flex-direction: row; }
