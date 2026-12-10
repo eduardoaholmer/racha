@@ -149,6 +149,7 @@ def test_inscricao_exige_push_configurado_e_faz_upsert(client, db, monkeypatch):
     a = novo_usuario(client, "Ana", "ana2@n.dev")
     b = novo_usuario(client, "Bia", "bia2@n.dev")
     corpo = {"endpoint": "https://push.exemplo.invalid/abc", "keys": {"p256dh": "p" * 40, "auth": "a" * 16}}
+    monkeypatch.setattr(settings, "vapid_private_key", None)  # independe do .env da máquina
     assert client.post("/notificacoes/inscricoes", json=corpo, headers=a["headers"]).status_code == 503
     monkeypatch.setattr(settings, "vapid_public_key", "pub")
     monkeypatch.setattr(settings, "vapid_private_key", "priv")
