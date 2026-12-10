@@ -16,14 +16,14 @@ Avaliação crítica do estado do projeto ao fim das seis frentes. As notas vão
 | Acessibilidade | **8** | Lighthouse 100 nas 5 telas; contraste corrigido; `aria-live` no chat; rótulos nos ícones | Teste manual com leitor de tela; navegação só por teclado não foi auditada em todas as telas |
 | UX mobile / PWA | **8** | Abas, botão de ação e folhas inferiores; lançamento rápido; share target; offline verificado; aviso de pendências ao sair | Teste de usabilidade com pessoas; instalação no iOS não verificada |
 | Operação e observabilidade | **7** | Logs JSON com `X-Request-ID`, 500 sem vazamento, `/saude` e `/pronto`, healthcheck do container, eventos de domínio com duração | Sem métricas agregadas, alertas, tracing nem backup automatizado |
-| CI/CD | **6,5** | Workflow com lint, tipos, migrações do zero, `alembic check`, testes, seed, avaliação, auditorias e build da imagem; cada passo executado localmente | **O CI ainda não rodou no GitHub** (sem push); não há CD |
+| CI/CD | **7,5** | Workflow com lint, tipos, migrações do zero, `alembic check`, testes, seed, avaliação, auditorias e build da imagem; [verde na primeira execução no GitHub](https://github.com/eduardoaholmer/sistema-de-controle-financeiro/actions/runs/48456961950) (PR #5) | Não há CD (deploy automático) nem ambiente de staging |
 | Documentação | **9** | README EN/PT com números verificados, ARCHITECTURE, DATABASE, SECURITY, DEPLOYMENT, TESTING, 8 ADRs, specs e material de carreira | Diagramas de sequência para importação e worker |
 | Rigor das métricas | **9** | Toda métrica tem script, condição e data; base cega commitada antes dos ajustes; números "antes" preservados; limitações declaradas | Métricas com dados reais anonimizados |
 | Prontidão para produção | **6** | Imagem sem root, migração no boot, segredo validado, plano de deploy | Não publicado; HTTPS e backup não ensaiados; sem recuperação de senha |
 
-**Média simples:** 7,9.
+**Média simples:** 8,0 (era 7,9 antes de o CI rodar no GitHub).
 
-O projeto está acima do típico para portfólio em arquitetura, rigor e documentação. Os pontos mais fracos são os que dependem de sair da máquina local: CI executado, deploy, uso real e E2E.
+O projeto está acima do típico para portfólio em arquitetura, rigor e documentação. Os pontos mais fracos são os que dependem de sair da máquina local: deploy, uso real e E2E.
 
 ## Corrigido nesta auditoria
 
@@ -43,7 +43,7 @@ O projeto está acima do típico para portfólio em arquitetura, rigor e documen
 
 ## Recomendações, em ordem
 
-1. **Enviar a branch e ver o CI rodar** (exige autorização). É o que mais aumenta a confiança nas outras notas.
+1. ~~Enviar a branch e ver o CI rodar~~: feito no PR #5, verde na primeira execução.
 2. **Publicar a demo** conforme `DEPLOYMENT.md`, com reset diário.
 3. **Playwright** para importar → revisar → desfazer, offline → sincronizar e sair com pendências.
 4. **Sessão em cookie `HttpOnly` + CSRF** e revogação de token.

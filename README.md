@@ -147,7 +147,7 @@ Security model and known gaps: [SECURITY.md](docs/SECURITY.md).
 - **Banks:** OFX plus three CSV layouts; PDF statements are not supported.
 - **Sessions:** JWT without refresh or revocation; the token lives in localStorage behind a CSP. The cookie-based alternative is documented.
 - **Scale:** the rate limiter is in-memory (one process); one household has at most two members.
-- **CI** is written but has not run on GitHub yet; Web Push was verified at the protocol level (encryption and VAPID signature), not yet end-to-end on a real device.
+- Web Push was verified at the protocol level (encryption and VAPID signature), not yet end-to-end on a real device.
 
 ## Roadmap
 

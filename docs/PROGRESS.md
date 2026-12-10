@@ -1,6 +1,6 @@
 # Progresso
 
-**Estado:** as seis frentes estão concluídas e commitadas em `feat/financas-a-dois` (local, sem push). Próximos passos dependem de autorização: push e CI no GitHub, deploy da demo, teste de push num aparelho. Ver `docs/AUDITORIA.md`.
+**Estado:** as seis frentes estão concluídas e commitadas em `feat/financas-a-dois`. Branch enviada e PR #5 aberto, com CI verde. Próximos passos dependem de autorização: merge, deploy da demo, teste de push num aparelho. Ver `docs/AUDITORIA.md`.
 
 Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste ou navegador).
 
@@ -50,7 +50,7 @@ Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste o
 - [x] Chat no app com "Entendi:", continuação e sugestões, verificado no Chrome
 
 ## Frente 6 — Engenharia e portfólio
-- [x] CI (GitHub Actions): lint, tipos (mypy), testes, migrações + `alembic check`, seed, avaliação, build, auditoria de dependências (escrito; roda no primeiro push)
+- [x] CI (GitHub Actions): lint, tipos (mypy), testes, migrações + `alembic check`, seed, avaliação, build, auditoria de dependências (verde no GitHub, PR #5)
 - [x] Imagem de produção única (API serve o front), health, logs estruturados, erros centralizados, worker embutido opcional
 - [x] Revisão de segurança: rate limit, cabeçalhos, CSP, segredo forte, exportação/exclusão, deps sem CVE (ver SECURITY.md)
 - [x] Seed de demonstração com 4 meses relativos a hoje, pela API

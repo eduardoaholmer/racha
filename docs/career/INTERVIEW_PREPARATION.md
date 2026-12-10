@@ -157,7 +157,7 @@ Diga como foi: a evolução foi feita em par com IA (Claude Code). Você definiu
 Não. É um projeto de portfólio com dados fictícios, e não está publicado. As métricas são de testes e benchmarks locais.
 
 **"O que está faltando?"**
-Testes de ponta a ponta automatizados (hoje são verificações manuais registradas), CI ainda não executado no GitHub, push testado só no protocolo, sessão em cookie e extrato em PDF.
+Testes de ponta a ponta automatizados (hoje são verificações manuais registradas), push testado só no protocolo, sessão em cookie e extrato em PDF.
 
 **"O que você aprendeu?"**
 Escolha uma das três e conte a história completa:

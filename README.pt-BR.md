@@ -154,7 +154,7 @@ Modelo de segurança e lacunas conhecidas: [SECURITY.md](docs/SECURITY.md).
 - **Bancos:** OFX e três layouts de CSV. Extrato em PDF não é suportado.
 - **Sessão:** JWT sem refresh nem revogação; o token fica no localStorage atrás de uma CSP. A alternativa com cookie está documentada.
 - **Escala:** o limite de taxa fica em memória (um processo) e a casa tem no máximo duas pessoas.
-- **Verificação incompleta:** o CI está escrito, mas ainda não rodou no GitHub. O Web Push foi verificado no protocolo (criptografia e assinatura VAPID), não de ponta a ponta num aparelho real.
+- **Verificação incompleta:** o Web Push foi verificado no protocolo (criptografia e assinatura VAPID), não de ponta a ponta num aparelho real.
 
 ## Próximos passos
 
