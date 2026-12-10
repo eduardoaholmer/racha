@@ -94,7 +94,7 @@ def _cartao_e_mes(db: Session, cartao_id: int, mes: str, escopo: Escopo) -> tupl
     try:
         return cartao, parse_mes(mes)
     except ValueError as erro:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(erro)) from erro
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(erro)) from erro
 
 
 @faturas_router.get("/{cartao_id}/{mes}", response_model=list[TransacaoResponse])

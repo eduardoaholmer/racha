@@ -28,6 +28,7 @@ class Transacao(Base):
         CheckConstraint("valor > 0", name="ck_transacao_valor_positivo"),
         Index("idx_transacoes_usuario_data", "usuario_id", "data"),
         Index("idx_transacoes_categoria", "categoria_id"),
+        Index("idx_transacoes_estabelecimento", "estabelecimento"),
         Index("idx_transacoes_usuario_competencia", "usuario_id", "competencia"),
         Index("idx_transacoes_lar_competencia", "lar_id", "competencia"),
         Index("idx_transacoes_cartao_competencia", "cartao_id", "competencia"),

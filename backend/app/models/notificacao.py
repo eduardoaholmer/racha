@@ -1,6 +1,18 @@
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, SmallInteger, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -38,7 +50,10 @@ class Lembrete(Base):
     """Outbox de notificações: planejado uma vez (chave única), despachado com retentativa."""
 
     __tablename__ = "lembretes"
-    __table_args__ = (UniqueConstraint("usuario_id", "chave", name="uq_lembrete_usuario_chave"),)
+    __table_args__ = (
+        UniqueConstraint("usuario_id", "chave", name="uq_lembrete_usuario_chave"),
+        Index("idx_lembretes_fila", "status", "agendado_para"),  # o worker busca pendentes vencidos
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False)

@@ -49,7 +49,7 @@ def _parse_ou_422(mes: str) -> date:
     try:
         return parse_mes(mes)
     except ValueError as erro:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(erro)) from erro
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(erro)) from erro
 
 
 def competencia_opcional(mes: str | None = Query(None, description="AAAA-MM")) -> date | None:

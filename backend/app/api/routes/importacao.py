@@ -62,7 +62,7 @@ async def enviar(
         raise _erro("Envie um arquivo .ofx ou .csv")
     conteudo = await arquivo.read(LIMITE_BYTES + 1)
     if len(conteudo) > LIMITE_BYTES:
-        raise _erro("Arquivo maior que 2 MB", status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
+        raise _erro("Arquivo maior que 2 MB", status.HTTP_413_CONTENT_TOO_LARGE)
     cartao = None
     if cartao_id is not None:
         cartao = get_cartao(db, cartao_id, escopo)

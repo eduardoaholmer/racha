@@ -269,7 +269,7 @@ def _mes(mes: str) -> date:
     try:
         return parse_mes(mes)
     except ValueError as e:
-        raise _erro(str(e), status.HTTP_422_UNPROCESSABLE_ENTITY) from e
+        raise _erro(str(e), status.HTTP_422_UNPROCESSABLE_CONTENT) from e
 
 
 def _checklist_out(c: servico.Checklist) -> ChecklistOut:
