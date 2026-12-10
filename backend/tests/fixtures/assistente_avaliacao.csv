@@ -1,0 +1,89 @@
+pergunta;intencao;alvo;periodo
+quanto a gente gastou de mercado em novembro;gasto_total;Mercado;novembro de 2026
+qto gastei com uber esse mes;gasto_total;uber;dezembro de 2026
+total de despesas de outubro;gasto_total;;outubro de 2026
+quanto saiu com delivery semana passada;gasto_total;Delivery;semana passada
+gastei muito com farmacia em setembro?;gasto_total;Farmácia;setembro de 2026
+quanto foi o mercdo do mes passado;gasto_total;Mercado;novembro de 2026
+quanto paguei de streaming nos ultimos 3 meses;gasto_total;Streaming;últimos 3 meses
+valor gasto com transporte hoje;gasto_total;Transporte;hoje
+quanto torrei no ifood ontem;gasto_total;ifood;ontem
+despesas com lazer em 2025;gasto_total;Lazer;2025
+quanto eu gastei esse mes;gasto_total;;dezembro de 2026
+quanto ela gastou com mercado;gasto_total;Mercado;
+gastos da casa em novembro;gasto_total;;novembro de 2026
+quanto custou a moradia em outubro;gasto_total;Moradia;outubro de 2026
+soma do que gastamos com netflix;gasto_total;netflix;
+com o que a gente mais gasta;gastos_por_categoria;;
+onde foi parar meu dinheiro em novembro;gastos_por_categoria;;novembro de 2026
+qual categoria pesou mais esse mes;gastos_por_categoria;;dezembro de 2026
+me mostra os gastos por categoria;gastos_por_categoria;;
+em que eu mais gastei mes passado;gastos_por_categoria;;novembro de 2026
+distribuicao das despesas de outubro;gastos_por_categoria;;outubro de 2026
+pra onde vai nosso dinheiro;gastos_por_categoria;;
+quais as compras mais caras do mes;maiores_gastos;;dezembro de 2026
+top 3 gastos de novembro;maiores_gastos;;novembro de 2026
+gastos acima de 1000 reais;maiores_gastos;;
+qual foi o gasto mais alto em outubro;maiores_gastos;;outubro de 2026
+me lista as maiores despesas;maiores_gastos;;
+compras maiores que 300 no mercado;maiores_gastos;Mercado;
+quanto entrou esse mes;receita_total;;dezembro de 2026
+qual foi minha renda em novembro;receita_total;;novembro de 2026
+quanto recebi de salario mes passado;receita_total;;novembro de 2026
+quanto a gabriela ganhou esse mes;receita_total;;dezembro de 2026
+total de entradas em outubro;receita_total;;outubro de 2026
+vai sobrar quanto esse mes;saldo_previsto;;dezembro de 2026
+quanto fica livre em janeiro;saldo_previsto;;janeiro de 2026
+vou ficar no vermelho?;saldo_previsto;;
+qual a sobra prevista do mes;saldo_previsto;;dezembro de 2026
+depois das contas quanto me resta;saldo_previsto;;
+quanto vou ter livre no mes que vem;saldo_previsto;;janeiro de 2027
+o que vence amanha;contas_a_pagar;;amanhã
+tem alguma conta atrasada;contas_a_pagar;;
+quais boletos vencem essa semana;contas_a_pagar;;esta semana
+o que falta pagar em dezembro;contas_a_pagar;;dezembro de 2026
+contas em aberto do mes que vem;contas_a_pagar;;janeiro de 2027
+preciso pagar o que hoje;contas_a_pagar;;hoje
+proximos vencimentos;contas_a_pagar;;
+quem pagou mais da casa esse mes;divisao;;dezembro de 2026
+quanto a gabriela me deve;divisao;;
+eu devo alguma coisa pra ela;divisao;;
+como ficou o acerto de novembro;divisao;;novembro de 2026
+quanto tenho que mandar no pix pra ela;divisao;;
+a divisao ta justa;divisao;;
+quanto cada um pagou das contas da casa;divisao;;
+quanto ta a fatura;fatura;;
+valor do cartao de credito em janeiro;fatura;;janeiro de 2026
+quanto vem no cartao mes que vem;fatura;;janeiro de 2027
+quando vence a fatura do cartao;fatura;;
+quanto ja passei no cartao esse mes;fatura;;dezembro de 2026
+gastei mais ou menos que no mes passado;comparar_meses;;
+o gasto com mercado aumentou;comparar_meses;Mercado;
+comparar novembro com outubro;comparar_meses;;novembro de 2026
+esse mes ta mais caro que o anterior;comparar_meses;;dezembro de 2026
+diminuiu o gasto com delivery?;comparar_meses;Delivery;
+quais assinaturas a gente paga;assinaturas;;
+quanto vai de streaming por mes;assinaturas;;
+tenho mensalidade esquecida?;assinaturas;;
+lista as cobrancas recorrentes;assinaturas;;
+como ta o orcamento de lazer;orcamento;Lazer;
+ja estourei algum limite;orcamento;;
+quanto ainda posso gastar com delivery esse mes;orcamento;Delivery;dezembro de 2026
+situacao das metas de gasto;orcamento;;
+quanto a gente tem guardado;reserva;;
+qual o valor da reserva de emergencia;reserva;;
+quanto economizamos ate agora;reserva;;
+como eu importo o extrato do nubank;ajuda;;
+o que e conciliacao;ajuda;;
+como chamo meu marido pro app;ajuda;;
+como faco uma regra automatica;ajuda;;
+da pra usar sem internet;ajuda;;
+como coloco os vencimentos no google agenda;ajuda;;
+como ativo as notificacoes no celular;ajuda;;
+meus dados ficam seguros;ajuda;;
+como marco que paguei uma conta;ajuda;;
+o que e divisao proporcional;ajuda;;
+como instalo o racha no celular;ajuda;;
+oi;saudacao;;
+bom dia!;saudacao;;
+ola tudo bem;saudacao;;

@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
+    assistente,
     auth,
     automacoes,
     cartao,
@@ -39,6 +40,7 @@ app.include_router(importacao.router)
 app.include_router(notificacoes.router)
 app.include_router(notificacoes.calendario_router)
 app.include_router(automacoes.router)
+app.include_router(assistente.router)
 
 
 @app.get("/")

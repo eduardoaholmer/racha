@@ -1,18 +1,17 @@
-from datetime import date, timedelta
+from datetime import date
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_db, get_escopo
+from app.crud.assinaturas import assinaturas_do_escopo
 from app.crud.cartao import get_cartao
 from app.crud.categoria import get_categoria
-from app.crud.escopo import Escopo, filtro_visivel
-from app.importacao.assinaturas import Ocorrencia, detectar_assinaturas
+from app.crud.escopo import Escopo
 from app.importacao.parsers import LIMITE_BYTES, ArquivoInvalido
 from app.importacao.pipeline import ErroImportacao, confirmar_item, descartar_item, desfazer, importar
 from app.models.enums import TipoTransacao
 from app.models.importacao import Importacao, ImportacaoItem
-from app.models.transacao import Transacao
 from app.schemas.importacao import (
     AssinaturaResponse,
     Assinaturas,
@@ -132,18 +131,7 @@ def ignorar(item_id: int, db: Session = Depends(get_db), escopo: Escopo = Depend
 
 @router.get("/assinaturas", response_model=Assinaturas)
 def assinaturas(db: Session = Depends(get_db), escopo: Escopo = Depends(get_escopo)):
-    hoje = date.today()
-    linhas = (
-        db.query(Transacao.estabelecimento, Transacao.descricao, Transacao.data, Transacao.valor)
-        .filter(
-            filtro_visivel(Transacao, escopo), Transacao.tipo == TipoTransacao.DESPESA, Transacao.pulada.is_(False),
-            Transacao.recorrencia_id.is_(None),  # contas fixas cadastradas já são conhecidas
-            Transacao.parcela_num.is_(None),  # parcelas mensais de valor igual não são assinatura
-            Transacao.estabelecimento.isnot(None), Transacao.data >= hoje - timedelta(days=400), Transacao.data <= hoje,
-        )
-        .all()
-    )
-    achadas = detectar_assinaturas([Ocorrencia(e, d, dt, v) for e, d, dt, v in linhas], hoje)
+    achadas = assinaturas_do_escopo(db, escopo, date.today())
     ativas = [a for a in achadas if a.ativa]
     return Assinaturas(
         total_mensal=sum((a.valor_mensal for a in ativas), ZERO),
