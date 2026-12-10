@@ -4,6 +4,7 @@ from datetime import date
 import pytest
 
 from app.assistente.conhecimento import base
+from app.assistente.consultas import CONSULTAS
 from app.assistente.entidades import Catalogo, extrair, extrair_alvo, extrair_periodo, extrair_pessoa
 from app.assistente.texto import levenshtein, tokens
 from scripts.avaliar_assistente import avaliar
@@ -112,6 +113,16 @@ def test_continuacao_e_privacidade(client, db):
     # Lazer é categoria pessoal do Eduardo: a Gabriela não a enxerga nem pelo assistente.
     dela = perguntar(client, b, "quanto gastamos com lazer este mês")
     assert "Lazer" not in dela["entendi"] and "80,00" not in dela["texto"]
+
+
+@pytest.mark.parametrize("intencao", sorted(CONSULTAS))
+@pytest.mark.parametrize("pergunta", ["este mês", "nos últimos 3 meses", "mercado em novembro", "top 3 da gabriela"])
+def test_toda_intencao_responde_sem_erro(client, db, intencao, pergunta):
+    """Cada consulta roda com dados reais e entidades variadas (período longo, alvo, pessoa, limite)."""
+    a, _ = _casal(client, db)
+    r = perguntar(client, a, pergunta, intencao=intencao)
+    assert r["intencao"] == intencao and r["texto"]
+    assert all({"rotulo", "valor"} <= d.keys() for d in r["dados"])
 
 
 def test_ajuda_fallback_e_escolha_de_esclarecimento(client, db):

@@ -9,7 +9,7 @@ Perguntas prováveis sobre o Racha, com respostas baseadas no código. Leia em v
 ## Básico
 
 **1. Me fala do projeto em 30 segundos.**
-É um app de finanças para casais. Cada pessoa tem login, as contas da casa são divididas meio a meio ou pela renda, o extrato do banco é importado e conciliado sozinho, e um assistente responde perguntas em português sem usar LLM. Backend em FastAPI e Postgres, front em React como PWA que funciona offline, imagem Docker única e CI. São 141 testes de backend.
+É um app de finanças para casais. Cada pessoa tem login, as contas da casa são divididas meio a meio ou pela renda, o extrato do banco é importado e conciliado sozinho, e um assistente responde perguntas em português sem usar LLM. Backend em FastAPI e Postgres, front em React como PWA que funciona offline, imagem Docker única e CI. São 189 testes de backend.
 
 **2. Por que FastAPI?**
 Validação com Pydantic na fronteira (limites de tamanho, `valor > 0`, duas casas decimais), injeção de dependência para sessão de banco, usuário e escopo (`api/deps.py`) e OpenAPI de graça. O app é síncrono com SQLAlchemy: nesta carga, assíncrono não traria ganho e complicaria as transações.

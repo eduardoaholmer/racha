@@ -154,7 +154,7 @@ A base cega chegou a 88,0% depois de uma correção motivada por um teste unitá
 
 | Item | Valor |
 |---|---|
-| Testes de backend | 141 |
+| Testes de backend | 189 |
 | Testes de frontend | 13 |
 | Tabelas | 20 |
 | Migrações | 9 |

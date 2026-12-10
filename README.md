@@ -84,9 +84,9 @@ All measured locally on fictitious data; method and raw output in [TESTING.md](d
 
 | What | Result |
 |---|---|
-| Backend tests (pytest, real Postgres) | 141 passing |
+| Backend tests (pytest, real Postgres) | 189 passing (92% line coverage) |
 | Frontend tests (vitest) | 13 passing |
-| Static checks | ruff and mypy clean on all 95 backend modules |
+| Static checks | ruff and mypy clean on all 94 backend modules |
 | Import throughput (5,000 lines, full pipeline) | 3.4 s (0.68 ms/line), down from 38 s after profiling |
 | Categorization, known merchants | 98.1% resolved automatically, 100% precision |
 | Categorization, unseen merchants | 13.4% automatic at 79.5% precision; the rest goes to review by design |

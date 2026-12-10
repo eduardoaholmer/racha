@@ -1,6 +1,6 @@
 # Progresso
 
-**Próximo passo (retomada):** fechar a Frente 6: README EN/PT, `docs/career/` e auditoria final. Frentes 1 a 5 concluídas e commitadas em `feat/financas-a-dois`.
+**Estado:** as seis frentes estão concluídas e commitadas em `feat/financas-a-dois` (local, sem push). Próximos passos dependem de autorização: push e CI no GitHub, deploy da demo, teste de push num aparelho. Ver `docs/AUDITORIA.md`.
 
 Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste ou navegador).
 
@@ -54,6 +54,6 @@ Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste o
 - [x] Imagem de produção única (API serve o front), health, logs estruturados, erros centralizados, worker embutido opcional
 - [x] Revisão de segurança: rate limit, cabeçalhos, CSP, segredo forte, exportação/exclusão, deps sem CVE (ver SECURITY.md)
 - [x] Seed de demonstração com 4 meses relativos a hoje, pela API
-- [ ] README EN + PT com screenshots/GIFs reais
-- [ ] docs/career (deep dive, entrevista, estudo, currículo)
-- [ ] Auditoria final com notas justificadas
+- [x] README EN + PT com capturas e GIF reais da imagem de produção
+- [x] docs/career (deep dive, entrevista, estudo, currículo)
+- [x] Auditoria final com notas justificadas e correções (`docs/AUDITORIA.md`)

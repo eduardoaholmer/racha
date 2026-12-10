@@ -91,9 +91,9 @@ Tudo medido localmente com dados fictícios. Método e saída bruta em [TESTING.
 
 | O quê | Resultado |
 |---|---|
-| Testes de backend (pytest, Postgres real) | 141 passando |
+| Testes de backend (pytest, Postgres real) | 189 passando (92% de cobertura de linhas) |
 | Testes de frontend (vitest) | 13 passando |
-| Checagem estática | ruff e mypy sem erros nos 95 módulos do backend |
+| Checagem estática | ruff e mypy sem erros nos 94 módulos do backend |
 | Importação de 5.000 linhas (pipeline completo) | 3,4 s (0,68 ms/linha); eram 38 s antes do profiling |
 | Categorização, estabelecimentos conhecidos | 98,1% resolvidos sozinhos, 100% de precisão |
 | Categorização, estabelecimentos novos | 13,4% automáticos com 79,5% de precisão; o resto vai para revisão, de propósito |

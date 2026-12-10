@@ -79,7 +79,7 @@ O que mudou entre as duas medições:
 O SEO das telas logadas fica em 63 porque o `robots.txt` bloqueia a indexação delas de propósito.
 
 ### Testes automatizados
-- Backend: **141 testes** (em 2026-12-10), cerca de 55 s com Postgres real. `ruff` e `mypy` sem erros nos 95 módulos.
+- Backend: **189 testes** (em 2026-12-10), cerca de 2 min com Postgres real; **92% de cobertura de linhas** (pytest-cov, medida avulsa, não está no CI). `ruff` e `mypy` sem erros nos 94 módulos. Inclui um teste que executa as 12 consultas do assistente com 4 combinações de entidades.
 - Frontend: **13 testes** (vitest). `oxlint` sem erros; 13 avisos `only-export-components`, que afetam só o hot reload.
 - CI (`.github/workflows/ci.yml`) roda tudo isso, mais migrações do zero, `alembic check`, seed da demo, avaliação do assistente, `pip-audit`, `npm audit` e build da imagem. **Ainda não executado no GitHub**: a branch não foi enviada (push depende de autorização).
 

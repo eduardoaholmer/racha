@@ -7,7 +7,7 @@ Textos prontos para adaptar. Regra de ouro: só use uma frase se conseguir defen
 | Afirmação | Status | Evidência |
 |---|---|---|
 | API REST em FastAPI + PostgreSQL com 20 tabelas e 9 migrações Alembic | Implementado | `backend/`, `docs/DATABASE.md` |
-| 141 testes de backend, 13 de frontend | Medido | `docs/TESTING.md` |
+| 189 testes de backend, 13 de frontend | Medido | `docs/TESTING.md` |
 | Importação de extratos OFX/CSV com conciliação e desfazer | Implementado e testado | `app/importacao/`, ADR 0004 |
 | 5.000 linhas importadas em 3,4 s (eram 38 s; profiling com cProfile) | Medido localmente | `scripts/benchmark_importacao.py` |
 | Categorização com Naive Bayes: 98,1% automático e 100% de precisão em estabelecimentos conhecidos | Medido em base **sintética** | `scripts/avaliar_categorizacao.py` |
@@ -32,7 +32,7 @@ Depois que o CI rodar no GitHub e a demo for publicada, atualize esta tabela e o
 - Pipeline de importação de extratos OFX/CSV com deduplicação em 3 níveis, conciliação com contas previstas e categorização por regras, memória e Naive Bayes implementado do zero; reduzi o processamento de 5.000 linhas de 38 s para 3,4 s após profiling.
 - Assistente em português sem LLM (TF-IDF, BM25, extração de entidades), avaliado em base cega: 84% de acurácia de intenção.
 - PWA offline com fila de lançamentos idempotente (UUID + restrição UNIQUE), Web Push com VAPID e feed iCal.
-- Imagem Docker única, CI com lint, checagem de tipos, 141 testes, auditoria de dependências e checagem de migrações; Lighthouse 97 de performance e 100 de acessibilidade no login.
+- Imagem Docker única, CI com lint, checagem de tipos, 189 testes, auditoria de dependências e checagem de migrações; Lighthouse 97 de performance e 100 de acessibilidade no login.
 
 ### English, full version
 
@@ -41,13 +41,13 @@ Depois que o CI rodar no GitHub e a demo for publicada, atualize esta tabela e o
 - Bank statement import (OFX/CSV) with 3-level deduplication, reconciliation against planned bills and categorization via rules, memory and a from-scratch Naive Bayes; cut processing of 5,000 lines from 38 s to 3.4 s after profiling.
 - Portuguese-language assistant without an LLM (TF-IDF, BM25, entity extraction), evaluated on a blind set: 84% intent accuracy.
 - Offline-first PWA with an idempotent entry queue (UUID + UNIQUE constraint), Web Push (VAPID) and an iCal feed.
-- Single Docker image; CI with linting, type checking, 141 tests, dependency auditing and migration drift checks; Lighthouse 97 performance and 100 accessibility on the login screen.
+- Single Docker image; CI with linting, type checking, 189 tests, dependency auditing and migration drift checks; Lighthouse 97 performance and 100 accessibility on the login screen.
 
 ### Versões por vaga (troque só os bullets 2 e 3)
 
 | Vaga | Ênfase | Bullet para colocar em destaque |
 |---|---|---|
-| **Desenvolvimento de software** | Qualidade e decisões | "Documentei 8 decisões de arquitetura (ADRs) com alternativas descartadas; 141 testes contra Postgres real, com transação desfeita por teste." |
+| **Desenvolvimento de software** | Qualidade e decisões | "Documentei 8 decisões de arquitetura (ADRs) com alternativas descartadas; 189 testes contra Postgres real, com transação desfeita por teste." |
 | **Full-stack** | Ponta a ponta | "PWA React com service worker próprio, leitura offline do cache e fila no IndexedDB; code splitting e altura reservada nos cards levaram o CLS de 0,598 para 0,058." |
 | **Backend** | Dados e consistência | "Idempotência garantida por restrições do banco (UNIQUE, ON CONFLICT, FOR UPDATE SKIP LOCKED) em fila offline, importação e worker de notificações." |
 | **Engenharia de dados** | Pipeline e qualidade de dado | "Pipeline de ingestão de extratos: parsing por perfil, normalização de estabelecimentos, deduplicação por hash e FITID, reconciliação e trilha de efeitos reversível por lote." |
