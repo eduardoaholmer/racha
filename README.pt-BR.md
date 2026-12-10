@@ -1,6 +1,6 @@
 # Racha — finanças a dois
 
-[![CI](https://github.com/eduardoaholmer/sistema-de-controle-financeiro/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/eduardoaholmer/racha/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.166-009688)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1)
@@ -111,6 +111,7 @@ Sem serviços pagos e sem LLM. Cada dependência da lista é usada por alguma fu
 ## Como rodar
 
 ```bash
+git clone https://github.com/eduardoaholmer/racha.git && cd racha
 cp .env.example .env    # defina SECRET_KEY: python -c "import secrets; print(secrets.token_hex(32))"
 docker compose up -d --build
 docker compose run --rm backend alembic upgrade head
@@ -166,4 +167,4 @@ Modelo de segurança e lacunas conhecidas: [SECURITY.md](docs/SECURITY.md).
 
 ## Histórico
 
-Começou como um controle financeiro individual (julho de 2026) e virou o produto para casais em dezembro de 2026, com programação em par com IA (Claude Code). O histórico de commits é real e não foi editado; [PROGRESS.md](docs/PROGRESS.md) registra o que foi construído e verificado.
+Começou como um controle financeiro individual chamado *sistema-de-controle-financeiro* (julho de 2026; o repositório foi renomeado para `racha` em dezembro) e virou o produto para casais em dezembro de 2026, com programação em par com IA (Claude Code). O histórico de commits é real e não foi editado; [PROGRESS.md](docs/PROGRESS.md) registra o que foi construído e verificado.

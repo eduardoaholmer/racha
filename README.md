@@ -1,6 +1,6 @@
 # Racha — money for two
 
-[![CI](https://github.com/eduardoaholmer/sistema-de-controle-financeiro/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/eduardoaholmer/racha/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.166-009688)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1)
@@ -104,6 +104,7 @@ No paid services and no LLM. Every dependency in that list is used by a feature.
 ## Run it
 
 ```bash
+git clone https://github.com/eduardoaholmer/racha.git && cd racha
 cp .env.example .env    # set SECRET_KEY: python -c "import secrets; print(secrets.token_hex(32))"
 docker compose up -d --build
 docker compose run --rm backend alembic upgrade head
@@ -159,4 +160,4 @@ Security model and known gaps: [SECURITY.md](docs/SECURITY.md).
 
 ## Project history
 
-Started as a single-user finance tracker (July 2026), then extended into the couples product in December 2026 with AI pair programming (Claude Code). Commit history is real and unedited; [PROGRESS.md](docs/PROGRESS.md) tracks what was built and verified.
+Started as a single-user finance tracker called *sistema-de-controle-financeiro* (July 2026; the repository was renamed to `racha` in December), then extended into the couples product in December 2026 with AI pair programming (Claude Code). Commit history is real and unedited; [PROGRESS.md](docs/PROGRESS.md) tracks what was built and verified.
