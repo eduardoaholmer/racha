@@ -6,7 +6,8 @@ App full stack de finanças para casais: cada pessoa tem login, as contas da cas
 
 - `backend/` FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL. Regras de cálculo ficam em `app/services/` como funções puras; rotas só carregam dados, chamam serviços e serializam.
 - `frontend/` React 19 + Vite + PWA (service worker próprio em `src/sw.js`). Mobile-first, tema escuro padrão.
-- `docs/` planejamento e arquitetura. Comece por `docs/MASTER_PLAN.md` e `docs/PROGRESS.md` para saber o estado atual.
+- `docs/` planejamento e arquitetura. Comece por `docs/MASTER_PLAN.md` e `docs/PROGRESS.md` para saber o estado atual; `ARCHITECTURE.md`, `DATABASE.md`, `SECURITY.md`, `DEPLOYMENT.md`, `TESTING.md` e `adr/` explicam o porquê.
+- Produção: `Dockerfile` na raiz (imagem única, `app.producao:app`, API em `/api`), `docker-compose.prod.yml`. Ensaiar local na porta 8020 com `-p racha-prod`.
 
 ## Rodar localmente
 
@@ -22,7 +23,9 @@ Nesta máquina (Windows) as portas padrão estão ocupadas: o `docker-compose.ov
 
 ```bash
 docker compose exec backend pytest                 # backend (banco <db>_test, transação desfeita por teste)
-docker compose exec backend ruff check app tests
+docker compose exec backend ruff check app tests scripts
+docker compose exec backend mypy app
+docker compose exec backend alembic check            # models x migrações
 docker compose exec frontend npm test               # vitest
 docker compose exec frontend npm run lint && docker compose exec frontend npm run build
 ```

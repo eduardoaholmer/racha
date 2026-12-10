@@ -56,9 +56,32 @@ Perguntas escritas à mão, diferentes das frases de treino (gíria, abreviaçã
 
 Histórico e limitações no ADR 0007. `tests/test_assistente.py` tem um piso de acurácia (≥ 88% desenvolvimento, ≥ 80% cega) para pegar regressões.
 
+### Lighthouse — `scripts/lighthouse.mjs`
+Build de produção local (`docker-compose.prod.yml`), preset **mobile** do Lighthouse 12 (rede e CPU simuladas), Chrome do Windows. O login é medido a frio; as telas logadas rodam em sequência na mesma sessão, ou seja, **com o cache do service worker já preenchido**. Resultado bruto em `docs/metricas/lighthouse-2026-12-10.json`.
+
+| Tela | Performance | Acessibilidade | Boas práticas | LCP | CLS |
+|---|---|---|---|---|---|
+| Login (antes) | 64 | 100 | 100 | 6,0 s | 0 |
+| Login (depois) | **97** | 100 | 100 | **2,3 s** | 0 |
+| Visão geral (antes) | 77 | 96 | 100 | 0,8 s | 0,598 |
+| Visão geral (depois) | **100** | **100** | 100 | 0,8 s | **0,058** |
+| Transações (depois) | 96 | 100 | 100 | 0,7 s | 0,002 |
+| Pergunte (depois) | 100 | 100 | 100 | 0,7 s | 0,004 |
+| Importar (depois) | 99 | 100 | 100 | 0,8 s | 0 |
+
+O que mudou entre as duas medições:
+
+- divisão do bundle por rota (o inicial caiu de cerca de 760 KB para 320 KB, ou 99 KB com gzip);
+- gzip no servidor;
+- altura reservada nos cards enquanto carregam;
+- três correções de contraste.
+
+O SEO das telas logadas fica em 63 porque o `robots.txt` bloqueia a indexação delas de propósito.
+
 ### Testes automatizados
-- Backend: **134 testes** (em 2026-12-11), cerca de 45 s com Postgres real.
-- Frontend: **13 testes**.
+- Backend: **141 testes** (em 2026-12-10), cerca de 55 s com Postgres real. `ruff` e `mypy` sem erros nos 95 módulos.
+- Frontend: **13 testes** (vitest). `oxlint` sem erros; 13 avisos `only-export-components`, que afetam só o hot reload.
+- CI (`.github/workflows/ci.yml`) roda tudo isso, mais migrações do zero, `alembic check`, seed da demo, avaliação do assistente, `pip-audit`, `npm audit` e build da imagem. **Ainda não executado no GitHub**: a branch não foi enviada (push depende de autorização).
 
 ## Verificações no navegador (Chrome, dados fictícios)
 
@@ -67,3 +90,5 @@ Histórico e limitações no ADR 0007. `tests/test_assistente.py` tem um piso de
 - **Celular:** 390 px sem rolagem horizontal, barra de abas, folhas inferiores.
 - **Privacidade:** sair apaga caches de dados da API, perfil e fila.
 - **Importação:** desfazer e reimportar; o condomínio já pago é reconhecido como duplicado.
+- **Imagem de produção:** sobe saudável, migra no boot, roda sem root, serve o SPA com fallback; CSP sem violações nas telas principais.
+- **Sair com pendências:** API parada → lançamento na fila → "Sair" mostra o aviso e não apaga a fila; API de volta → enviado uma vez.

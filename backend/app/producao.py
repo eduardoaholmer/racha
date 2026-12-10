@@ -4,6 +4,7 @@ Mesma origem elimina CORS e deixa o service worker controlar as chamadas da API 
 Em desenvolvimento continua `app.main:app` (API na raiz, Vite servindo o front com hot reload).
 """
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -11,7 +12,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.staticfiles import StaticFiles
 
+from app.core.config import settings
 from app.main import app as api
+from app.worker import em_segundo_plano
 
 ESTATICOS = Path(os.environ.get("ESTATICOS_DIR", "/app/static"))
 SEM_CACHE = {"sw.js", "index.html", "manifest.webmanifest", "registerSW.js"}
@@ -45,7 +48,14 @@ class Spa(StaticFiles):
         return resposta
 
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def ciclo_de_vida(_app: FastAPI):
+    if settings.worker_embutido:
+        em_segundo_plano()
+    yield
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=ciclo_de_vida)
 # Sem proxy na frente comprimindo, o bundle ia cru (~3x maior). Respostas da API não refletem entrada
 # do usuário junto com segredos, então o risco de BREACH não se aplica aqui.
 app.add_middleware(GZipMiddleware, minimum_size=1024)

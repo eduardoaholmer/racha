@@ -6,6 +6,7 @@ quem chama. Encerra limpo em SIGTERM (docker stop).
 """
 import logging
 import signal
+import threading
 import time
 from datetime import UTC, datetime
 
@@ -31,6 +32,24 @@ def ciclo() -> None:
         novos = planejar_todos(db, agora) + verificar_orcamentos(db, agora)
         resultado = despachar(db, agora, enviar_webpush)
     log.info("ciclo concluido", extra={"planejados": novos, "despachados": dict(resultado)})
+
+
+def em_segundo_plano() -> threading.Thread:
+    """Para hospedagem com um único processo (WORKER_EMBUTIDO=true). Seguro mesmo com o worker separado
+    também rodando: planejar é idempotente (UNIQUE + ON CONFLICT) e despachar usa FOR UPDATE SKIP LOCKED."""
+
+    def laco() -> None:
+        log.info("worker embutido iniciado", extra={"intervalo_s": INTERVALO_S})
+        while _rodando:
+            try:
+                ciclo()
+            except Exception:
+                log.exception("ciclo falhou")
+            time.sleep(INTERVALO_S)
+
+    thread = threading.Thread(target=laco, name="racha-worker", daemon=True)
+    thread.start()
+    return thread
 
 
 def main() -> None:

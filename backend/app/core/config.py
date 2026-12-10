@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     url_publica: str = "http://localhost:5173"  # usada nos links das notificações e do calendário
     ambiente: str = "desenvolvimento"  # desenvolvimento | producao
     demo: bool = False  # demo pública: protege as contas @demo.dev de exclusão
+    worker_embutido: bool = False  # hospedagem com um só serviço: roda o ciclo de lembretes dentro do app
 
     @model_validator(mode="after")
     def exigir_segredo_forte(self):

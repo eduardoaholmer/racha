@@ -1,6 +1,6 @@
 # Progresso
 
-**Próximo passo (retomada):** Frente 6 — Engenharia e portfólio. Frentes 1 a 5 concluídas e commitadas em `feat/financas-a-dois`.
+**Próximo passo (retomada):** fechar a Frente 6: README EN/PT, `docs/career/` e auditoria final. Frentes 1 a 5 concluídas e commitadas em `feat/financas-a-dois`.
 
 Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste ou navegador).
 
@@ -13,7 +13,7 @@ Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste o
 - [x] Web Share Target (abre a importação)
 - [x] Limpeza de cache ao sair (privacidade)
 - [x] Verificação no Chrome: 390px sem rolagem horizontal; backend parado → Visão geral abre do cache; lançamento offline enviado 1 vez; POST simulado em /compartilhar guarda o arquivo e redireciona; sair limpa caches
-- [ ] Lighthouse (feito na Frente 6, sobre o build de produção)
+- [x] Lighthouse sobre a build de produção (ver TESTING.md)
 
 ## Frente 2 — Importação
 - [x] Parsers OFX e CSV (registro extensível por banco)
@@ -50,10 +50,10 @@ Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste o
 - [x] Chat no app com "Entendi:", continuação e sugestões, verificado no Chrome
 
 ## Frente 6 — Engenharia e portfólio
-- [ ] CI (GitHub Actions): lint, tipos, testes, build, auditoria de dependências
-- [ ] Imagem de produção única (API serve o front), health, logs estruturados, erros centralizados
-- [ ] Revisão de segurança (sessão, rate limit, cabeçalhos, exportação/exclusão de dados)
-- [ ] Seed de demonstração com vários meses
+- [x] CI (GitHub Actions): lint, tipos (mypy), testes, migrações + `alembic check`, seed, avaliação, build, auditoria de dependências (escrito; roda no primeiro push)
+- [x] Imagem de produção única (API serve o front), health, logs estruturados, erros centralizados, worker embutido opcional
+- [x] Revisão de segurança: rate limit, cabeçalhos, CSP, segredo forte, exportação/exclusão, deps sem CVE (ver SECURITY.md)
+- [x] Seed de demonstração com 4 meses relativos a hoje, pela API
 - [ ] README EN + PT com screenshots/GIFs reais
 - [ ] docs/career (deep dive, entrevista, estudo, currículo)
 - [ ] Auditoria final com notas justificadas
