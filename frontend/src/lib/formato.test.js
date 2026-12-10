@@ -40,3 +40,11 @@ describe("percentuais e meses", () => {
     expect(mesAtual(new Date(2026, 11, 9))).toBe("2026-12");
   });
 });
+
+import { base64UrlParaBytes } from "../pages/NotificacoesPage";
+
+describe("chave VAPID", () => {
+  it("converte base64url sem padding em bytes", () => {
+    expect(Array.from(base64UrlParaBytes("AQID_-8"))).toEqual([1, 2, 3, 255, 239]);
+  });
+});

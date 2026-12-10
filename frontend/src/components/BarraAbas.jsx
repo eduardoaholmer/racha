@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  Bell,
   CalendarDays,
   CreditCard,
   Database,
@@ -33,6 +34,7 @@ export const PAGINAS_EXTRAS = [
   { para: "/renda", rotulo: "Nossa renda", icone: TrendingUp },
   { para: "/categorias", rotulo: "Categorias", icone: Tag },
   { para: "/contas", rotulo: "Contas fixas", icone: FileText },
+  { para: "/avisos", rotulo: "Avisos e agenda", icone: Bell },
 ];
 
 function MenuMais({ aoFechar }) {

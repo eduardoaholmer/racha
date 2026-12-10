@@ -12,6 +12,7 @@ import { iniciarPwa } from "./lib/pwa";
 import { ImportarPage } from "./pages/ImportarPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NossaCasaPage } from "./pages/NossaCasaPage";
+import { NotificacoesPage } from "./pages/NotificacoesPage";
 import { NossaRendaPage } from "./pages/NossaRendaPage";
 import { NossaReservaPage } from "./pages/NossaReservaPage";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/contas" element={<ContasDaCasaPage />} />
           <Route path="/contas-do-mes" element={<ContasDoMesPage />} />
           <Route path="/importar" element={<ImportarPage />} />
+          <Route path="/avisos" element={<NotificacoesPage />} />
           <Route path="/convite/:codigo" element={<ConvitePage />} />
         </Route>
       </Route>

@@ -1,6 +1,6 @@
 # Progresso
 
-**Próximo passo (retomada):** Frente 4 — Notificações e agenda (spec ainda não escrita). Frentes 1 e 2 concluídas e commitadas em `feat/financas-a-dois`.
+**Próximo passo (retomada):** Frente 3 — Automações. Frentes 1, 2 e 4 concluídas e commitadas em `feat/financas-a-dois`.
 
 Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste ou navegador).
 
@@ -27,10 +27,12 @@ Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste o
 - [ ] Regras do usuário plugadas na cascata (Frente 3)
 
 ## Frente 4 — Notificações e agenda
-- [ ] Web Push (VAPID) e inscrições por dispositivo
-- [ ] Agendador de lembretes idempotente com retentativa
-- [ ] Preferências de notificação
-- [ ] Feed iCal com token privado revogável
+- [x] Web Push (VAPID) e inscrições por dispositivo
+- [x] Agendador de lembretes idempotente com retentativa
+- [x] Preferências de notificação
+- [x] Feed iCal com token privado revogável (28 eventos verificados no Chrome; parser de terceiros nos testes)
+- [x] Protocolo de push verificado sem navegador (decifra aes128gcm e valida JWT VAPID)
+- [ ] Push real recebido no Chrome: depende de o usuário clicar em "Permitir" (permissão do navegador)
 
 ## Frente 3 — Automações
 - [ ] Motor de regras (condições/ações) e histórico de execuções

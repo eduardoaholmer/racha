@@ -1,7 +1,18 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth, cartao, categoria, dashboard, importacao, lar, painel, recorrencia, transacao
+from app.api.routes import (
+    auth,
+    cartao,
+    categoria,
+    dashboard,
+    importacao,
+    lar,
+    notificacoes,
+    painel,
+    recorrencia,
+    transacao,
+)
 from app.core.config import settings
 
 app = FastAPI(title="Sistema de Controle Financeiro API")
@@ -24,6 +35,8 @@ app.include_router(cartao.router)
 app.include_router(cartao.faturas_router)
 app.include_router(painel.router)
 app.include_router(importacao.router)
+app.include_router(notificacoes.router)
+app.include_router(notificacoes.calendario_router)
 
 
 @app.get("/")

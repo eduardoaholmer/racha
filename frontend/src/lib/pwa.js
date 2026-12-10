@@ -20,7 +20,8 @@ export function iniciarPwa({ aoAtualizar } = {}) {
   });
   if (!("serviceWorker" in navigator)) return;
   const atualizar = registerSW({
-    onNeedRefresh: () => aoAtualizar?.(() => atualizar(true)),
+    // Em desenvolvimento o SW muda a cada edição; o aviso de versão nova só faz sentido em produção.
+    onNeedRefresh: () => !import.meta.env.DEV && aoAtualizar?.(() => atualizar(true)),
   });
 }
 

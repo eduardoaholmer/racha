@@ -79,3 +79,38 @@ self.addEventListener("message", (event) => {
     event.waitUntil(Promise.all([caches.delete(CACHE_API), caches.delete(CACHE_COMPARTILHADO)]));
   }
 });
+
+// ---------- Web Push ----------
+self.addEventListener("push", (event) => {
+  let dados = { titulo: "Racha", corpo: "", url: "/", tag: undefined };
+  try {
+    dados = { ...dados, ...event.data.json() };
+  } catch {
+    /* payload vazio ou texto: mostra o padrão */
+  }
+  event.waitUntil(
+    self.registration.showNotification(dados.titulo, {
+      body: dados.corpo,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: dados.tag, // mesma chave substitui a notificação anterior em vez de empilhar
+      data: { url: dados.url },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const destino = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const janelas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const aberta = janelas.find((j) => j.url.startsWith(self.location.origin));
+      if (aberta) {
+        await aberta.focus();
+        return aberta.navigate(destino);
+      }
+      return self.clients.openWindow(destino);
+    })(),
+  );
+});

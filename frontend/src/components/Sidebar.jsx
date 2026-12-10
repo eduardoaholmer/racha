@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  Bell,
   CreditCard,
   Database,
   FileText,
@@ -37,6 +38,7 @@ const GRUPOS = [
       { para: "/renda", rotulo: "Nossa renda", icone: TrendingUp },
       { para: "/categorias", rotulo: "Categorias", icone: Tag },
       { para: "/contas", rotulo: "Contas da casa", icone: FileText },
+      { para: "/avisos", rotulo: "Avisos e agenda", icone: Bell },
     ],
   },
 ];
