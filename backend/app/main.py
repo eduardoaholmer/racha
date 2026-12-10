@@ -1,12 +1,18 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
+from app.api.deps import get_db
 from app.api.routes import (
     assistente,
     auth,
     automacoes,
     cartao,
     categoria,
+    conta,
     dashboard,
     importacao,
     lar,
@@ -15,9 +21,13 @@ from app.api.routes import (
     recorrencia,
     transacao,
 )
+from app.core import middleware
 from app.core.config import settings
+from app.core.logs import configurar_logs
 
-app = FastAPI(title="Sistema de Controle Financeiro API")
+configurar_logs()
+app = FastAPI(title="Racha API", version="1.0.0")
+middleware.instalar(app)
 
 app.add_middleware(
     CORSMiddleware,
@@ -41,8 +51,26 @@ app.include_router(notificacoes.router)
 app.include_router(notificacoes.calendario_router)
 app.include_router(automacoes.router)
 app.include_router(assistente.router)
+app.include_router(conta.router)
 
 
-@app.get("/")
-def health_check() -> dict[str, str]:
+@app.get("/saude", tags=["Operação"])
+def saude() -> dict[str, str]:
+    """Liveness: o processo responde. Não toca no banco (reiniciar não resolve banco fora)."""
     return {"status": "ok"}
+
+
+@app.get("/pronto", tags=["Operação"])
+def pronto(db: Session = Depends(get_db)):
+    """Readiness: banco acessível e migrações em dia. Usado pelo healthcheck do container."""
+    try:
+        tem_tabela = db.execute(text("SELECT to_regclass('alembic_version') IS NOT NULL")).scalar()
+        versao = db.execute(text("SELECT version_num FROM alembic_version")).scalar() if tem_tabela else None
+    except SQLAlchemyError:
+        return JSONResponse({"status": "indisponivel", "banco": "erro"}, status_code=503)
+    return {"status": "ok", "banco": "ok", "migracao": versao, "push": settings.push_ativo}
+
+
+@app.get("/", include_in_schema=False)
+def raiz() -> dict[str, str]:
+    return {"status": "ok", "docs": "/docs"}

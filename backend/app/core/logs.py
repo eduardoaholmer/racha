@@ -37,4 +37,5 @@ def configurar_logs(nivel: int = logging.INFO) -> None:
     raiz = logging.getLogger()
     raiz.handlers[:] = [saida]
     raiz.setLevel(nivel)
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # loga URL completa, com query string
     logging.getLogger("uvicorn.access").disabled = True  # o middleware de requisições já registra, sem query string

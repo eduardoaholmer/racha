@@ -1,4 +1,7 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
+
+CHAVES_DE_EXEMPLO = {"troque-por-uma-chave-aleatoria-de-verdade", "changeme", "secret"}
 
 
 class Settings(BaseSettings):
@@ -12,6 +15,15 @@ class Settings(BaseSettings):
     vapid_private_key: str | None = None
     vapid_subject: str = "mailto:contato@exemplo.invalid"
     url_publica: str = "http://localhost:5173"  # usada nos links das notificações e do calendário
+    ambiente: str = "desenvolvimento"  # desenvolvimento | producao
+    demo: bool = False  # demo pública: protege as contas @demo.dev de exclusão
+
+    @model_validator(mode="after")
+    def exigir_segredo_forte(self):
+        # Em produção, falhar no boot é melhor que assinar tokens com uma chave adivinhável.
+        if self.ambiente == "producao" and (len(self.secret_key) < 32 or self.secret_key in CHAVES_DE_EXEMPLO):
+            raise ValueError("SECRET_KEY fraca: use pelo menos 32 caracteres aleatórios em produção")
+        return self
 
     @property
     def push_ativo(self) -> bool:

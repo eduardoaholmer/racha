@@ -50,6 +50,16 @@ def db(engine):
     conn.close()
 
 
+@pytest.fixture(autouse=True)
+def _limite_de_taxa_zerado():
+    # O limitador é global ao processo: cada teste começa com a janela vazia.
+    from app.core.middleware import limitador
+
+    limitador.limpar()
+    yield
+    limitador.limpar()
+
+
 @pytest.fixture
 def client(db):
     fastapi_app.dependency_overrides[get_db] = lambda: db
