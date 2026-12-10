@@ -26,7 +26,12 @@ from app.core.config import settings
 from app.core.logs import configurar_logs
 
 configurar_logs()
-app = FastAPI(title="Racha API", version="1.0.0")
+# Documentação interativa: em produção, só na demo pública (o portfólio mostra a API de propósito).
+_docs = settings.ambiente != "producao" or settings.demo
+app = FastAPI(
+    title="Racha API", version="1.0.0",
+    docs_url="/docs" if _docs else None, redoc_url=None, openapi_url="/openapi.json" if _docs else None,
+)
 middleware.instalar(app)
 
 app.add_middleware(

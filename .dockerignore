@@ -1,0 +1,12 @@
+.git
+.github
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+frontend/dist
+.env
+.env.*
+!.env.example
+docker-compose.override.yml
+docs

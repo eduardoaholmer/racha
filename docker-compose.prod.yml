@@ -1,0 +1,50 @@
+# Produção local ou num VPS: docker compose -f docker-compose.prod.yml up -d --build
+# Lê segredos do .env (nunca versionado). Atrás de um proxy com HTTPS (Caddy, Traefik, Nginx).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment: &ambiente
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      SECRET_KEY: ${SECRET_KEY}
+      AMBIENTE: producao
+      DEMO: ${DEMO:-false}
+      URL_PUBLICA: ${URL_PUBLICA:-http://localhost:8000}
+      CORS_ORIGINS: ${URL_PUBLICA:-http://localhost:8000}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:contato@exemplo.invalid}
+    ports:
+      - "${PORTA:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: python -m app.worker
+    environment: *ambiente
+    healthcheck:
+      disable: true  # o worker não serve HTTP; o healthcheck da imagem é do app
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  postgres_prod:

@@ -1,0 +1,39 @@
+"""Entrada de produção: um processo, uma origem. API em /api e o PWA compilado em /.
+
+Mesma origem elimina CORS e deixa o service worker controlar as chamadas da API sem exceções.
+Em desenvolvimento continua `app.main:app` (API na raiz, Vite servindo o front com hot reload).
+"""
+import os
+from pathlib import Path
+
+from fastapi import FastAPI
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.staticfiles import StaticFiles
+
+from app.main import app as api
+
+ESTATICOS = Path(os.environ.get("ESTATICOS_DIR", "/app/static"))
+SEM_CACHE = {"sw.js", "index.html", "manifest.webmanifest", "registerSW.js"}
+
+
+class Spa(StaticFiles):
+    """Arquivo existente → ele; rota do React (/transacoes, /pergunte…) → index.html."""
+
+    async def get_response(self, path, scope):
+        try:
+            resposta = await super().get_response(path, scope)
+        except StarletteHTTPException as e:
+            if e.status_code != 404:
+                raise
+            path, resposta = "index.html", await super().get_response("index.html", scope)
+        nome = Path(path).name
+        if nome in SEM_CACHE or path in ("", "."):
+            resposta.headers["Cache-Control"] = "no-cache"  # nova versão do SW/HTML chega no próximo acesso
+        elif path.startswith("assets/"):
+            resposta.headers["Cache-Control"] = "public, max-age=31536000, immutable"  # nomes com hash
+        return resposta
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/api", api)
+app.mount("/", Spa(directory=ESTATICOS, html=True, check_dir=False), name="spa")
