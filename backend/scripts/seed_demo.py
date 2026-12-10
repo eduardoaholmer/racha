@@ -2,6 +2,7 @@
 
     python -m scripts.seed_demo            # cria (falha se o casal já existir)
     python -m scripts.seed_demo --resetar  # apaga o casal demo e recria (use num agendador para a demo pública)
+    python -m scripts.seed_demo --se-vazio # cria só se ainda não existir (usado pelo docker compose up)
 
 As datas são relativas a hoje: a demo nunca "envelhece". A senha vem de DEMO_SENHA (padrão: a da tela de login da demo).
 Nada aqui é dado real: nomes, estabelecimentos e valores são inventados.
@@ -55,6 +56,11 @@ def resetar() -> None:
         if lares:
             db.execute(text("DELETE FROM lares WHERE id = ANY(:ids)"), {"ids": list(lares)})
         db.commit()
+
+
+def existe() -> bool:
+    with SessionLocal() as db:
+        return db.execute(text("SELECT 1 FROM usuarios WHERE email = :e"), {"e": EMAILS[0]}).first() is not None
 
 
 def criar(hoje: date | None = None) -> dict:
@@ -183,6 +189,9 @@ def criar(hoje: date | None = None) -> dict:
 
 
 if __name__ == "__main__":
+    if "--se-vazio" in sys.argv and existe():
+        print("Demo já existe; nada a fazer.")
+        sys.exit(0)
     if "--resetar" in sys.argv:
         resetar()
     resultado = criar()

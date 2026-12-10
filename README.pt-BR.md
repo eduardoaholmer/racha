@@ -91,7 +91,7 @@ Tudo medido localmente com dados fictícios. Método e saída bruta em [TESTING.
 
 | O quê | Resultado |
 |---|---|
-| Testes de backend (pytest, Postgres real) | 189 passando (92% de cobertura de linhas) |
+| Testes de backend (pytest, Postgres real) | 204 passando (92% de cobertura de linhas) |
 | Testes de frontend (vitest) | 13 passando |
 | Checagem estática | ruff e mypy sem erros nos 94 módulos do backend |
 | Importação de 5.000 linhas (pipeline completo) | 3,4 s (0,68 ms/linha); eram 38 s antes do profiling |
@@ -113,9 +113,7 @@ Sem serviços pagos e sem LLM. Cada dependência da lista é usada por alguma fu
 ```bash
 git clone https://github.com/eduardoaholmer/racha.git && cd racha
 cp .env.example .env    # defina SECRET_KEY: python -c "import secrets; print(secrets.token_hex(32))"
-docker compose up -d --build
-docker compose run --rm backend alembic upgrade head
-docker compose exec backend python -m scripts.seed_demo
+docker compose up -d --build   # migra, cria o casal de demonstração e sobe API, worker e app
 ```
 
 Abra http://localhost:5173 e entre como `eduardo@demo.dev` ou `gabriela@demo.dev` (a senha está em `scripts/seed_demo.py`). Extratos de exemplo para importar estão em [`docs/demo/extratos/`](docs/demo/extratos/).
