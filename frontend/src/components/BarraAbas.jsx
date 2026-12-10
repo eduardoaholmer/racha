@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   MessageCircleQuestion,
+  ShieldCheck,
   Moon,
   Plus,
   Sun,
@@ -39,6 +40,7 @@ export const PAGINAS_EXTRAS = [
   { para: "/contas", rotulo: "Contas fixas", icone: FileText },
   { para: "/automacoes", rotulo: "Automações", icone: Workflow },
   { para: "/avisos", rotulo: "Avisos e agenda", icone: Bell },
+  { para: "/conta", rotulo: "Conta e privacidade", icone: ShieldCheck },
 ];
 
 function MenuMais({ aoFechar }) {

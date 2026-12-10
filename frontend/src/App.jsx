@@ -4,6 +4,7 @@ import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AssistentePage } from "./pages/AssistentePage";
 import { AutomacoesPage } from "./pages/AutomacoesPage";
+import { ContaPage } from "./pages/ContaPage";
 import { CartoesPage } from "./pages/CartoesPage";
 import { CategoriasPage } from "./pages/CategoriasPage";
 import { ContasDaCasaPage } from "./pages/ContasDaCasaPage";
@@ -53,6 +54,7 @@ export default function App() {
           <Route path="/avisos" element={<NotificacoesPage />} />
           <Route path="/automacoes" element={<AutomacoesPage />} />
           <Route path="/pergunte" element={<AssistentePage />} />
+          <Route path="/conta" element={<ContaPage />} />
           <Route path="/convite/:codigo" element={<ConvitePage />} />
         </Route>
       </Route>

@@ -469,3 +469,6 @@ button, input, select { font: inherit; color: inherit; }
 .chat-entrada { display: flex; gap: 8px; }
 .chat-entrada input { flex: 1; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 15px; }
 .chat-entrada input:focus { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
+
+.lista-simples { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.card-titulo svg { vertical-align: -3px; margin-right: 4px; }

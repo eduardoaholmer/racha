@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   LogOut,
   MessageCircleQuestion,
+  ShieldCheck,
   Moon,
   Sun,
   Tag,
@@ -43,6 +44,7 @@ const GRUPOS = [
       { para: "/contas", rotulo: "Contas da casa", icone: FileText },
       { para: "/automacoes", rotulo: "Automações", icone: Workflow },
       { para: "/avisos", rotulo: "Avisos e agenda", icone: Bell },
+      { para: "/conta", rotulo: "Conta e privacidade", icone: ShieldCheck },
     ],
   },
 ];
