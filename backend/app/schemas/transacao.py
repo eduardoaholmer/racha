@@ -66,12 +66,12 @@ class TransacaoResponse(BaseModel):
 
     model_config = {"from_attributes": True}
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def da_casa(self) -> bool:
         return self.lar_id is not None
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def status(self) -> StatusConta:
         return status_da_conta(self.pago_em, self.vencimento)

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_db, get_escopo
+from app.core.tipos import obrigatorio
 from app.crud.assinaturas import assinaturas_do_escopo
 from app.crud.cartao import get_cartao
 from app.crud.categoria import get_categoria
@@ -113,7 +114,7 @@ def confirmar(item_id: int, dados: ConfirmarItem, db: Session = Depends(get_db),
     categoria = get_categoria(db, dados.categoria_id, escopo)
     if categoria is None:
         raise _erro("Categoria inválida")
-    esperado = TipoTransacao.DESPESA if item.valor < 0 else TipoTransacao.RECEITA
+    esperado = TipoTransacao.DESPESA if obrigatorio(item.valor, "valor") < 0 else TipoTransacao.RECEITA
     if categoria.tipo != esperado:
         raise _erro("Saída precisa de categoria de despesa; entrada, de receita")
     if dados.da_casa and escopo.lar_id is None:

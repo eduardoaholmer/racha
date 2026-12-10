@@ -52,7 +52,7 @@ def normalizar(texto: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
-def palavras(texto_normalizado: str) -> list[str]:
+def palavras(texto_normalizado: str) -> list[str | int]:  # números por extenso viram int
     return [NUMEROS.get(p, p) if p in NUMEROS else p for p in texto_normalizado.split()]
 
 

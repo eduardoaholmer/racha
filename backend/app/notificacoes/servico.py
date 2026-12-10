@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.tipos import obrigatorio
 from app.crud.escopo import escopo_de
 from app.crud.fatura import fatura_do_mes
 from app.crud.painel import divisao_do_mes, itens_a_pagar
@@ -57,7 +58,7 @@ def estado_para_avisar(db: Session, usuario_id: int, hoje: date):
         resultado, _, _ = divisao_do_mes(db, escopo, anterior)
         if resultado.pendente:
             de, _para, valor = resultado.pendente
-            outro = db.get(Usuario, escopo.parceiro_id).nome.split()[0]
+            outro = obrigatorio(db.get(Usuario, escopo.parceiro_id), "parceiro").nome.split()[0]
             acertos.append(AcertoParaAvisar(escopo.lar_id, anterior, valor, de == usuario_id, outro))
     return contas, faturas, acertos
 

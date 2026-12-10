@@ -34,4 +34,4 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
 
-settings = Settings()
+settings = Settings()  # DATABASE_URL e SECRET_KEY vêm do ambiente

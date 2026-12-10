@@ -26,7 +26,8 @@ def escapar(texto: str) -> str:
 
 def dobrar(linha: str) -> str:
     """Linhas de no máximo 75 octetos; continuação começa com espaço. Nunca corta um caractere UTF-8 ao meio."""
-    partes, atual, tamanho = [], "", 0
+    partes: list[str] = []
+    atual, tamanho = "", 0
     for ch in linha:
         n = len(ch.encode("utf-8"))
         limite = 75 if not partes else 74  # a continuação já gasta 1 octeto com o espaço

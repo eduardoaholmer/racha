@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.automacoes.motor import Fato
 from app.automacoes.motor import aplicar as aplicar_regras
 from app.automacoes.servico import contar_execucoes, regras_do_escopo
+from app.core.tipos import obrigatorio
 from app.crud.carregar import da_casa, pessoais_de
 from app.crud.escopo import Escopo, filtro_visivel
 from app.crud.fatura import fatura_do_mes
@@ -79,7 +80,7 @@ def _exemplos_de_treino(db: Session, escopo: Escopo) -> list[Exemplo]:
 def _nome_parceiro(db: Session, escopo: Escopo) -> str | None:
     if not escopo.parceiro_id:
         return None
-    nome = db.get(Usuario, escopo.parceiro_id).nome
+    nome = obrigatorio(db.get(Usuario, escopo.parceiro_id), "parceiro").nome
     return sem_acento(nome.split()[0]).lower()
 
 
@@ -105,7 +106,7 @@ def _montar_contexto(db: Session, escopo: Escopo, competencias: list[date], inic
     existentes = [
         LancamentoExistente(
             t.id, t.data, t.valor, normalizar_descricao(t.descricao), t.estabelecimento or "",
-            (t.parcela_num, t.parcela_total) if t.parcela_num else None,
+            (t.parcela_num, t.parcela_total) if t.parcela_num and t.parcela_total else None,
         )
         for t in db.query(Transacao).filter(
             filtro_visivel(Transacao, escopo), Transacao.pulada.is_(False),
@@ -130,18 +131,19 @@ def _criar_transacao(
     db: Session, escopo: Escopo, item: ImportacaoItem, categoria: Categoria, cartao: Cartao | None, da_casa_: bool,
     pago_por: int | None = None, descricao: str | None = None,
 ) -> Transacao:
+    data, valor = obrigatorio(item.data, "data da linha"), obrigatorio(item.valor, "valor da linha")
     t = Transacao(
         tipo=categoria.tipo,
         descricao=(descricao or item.descricao_original)[:255] or categoria.nome,
         estabelecimento=item.estabelecimento[:80],
-        valor=abs(item.valor),
-        data=item.data,
+        valor=abs(valor),
+        data=data,
         categoria_id=categoria.id,
         usuario_id=escopo.usuario_id,
         lar_id=escopo.lar_id if da_casa_ and escopo.lar_id else None,
         pago_por=cartao.usuario_id if cartao else (pago_por if pago_por and escopo.pode_pagar(pago_por) else escopo.usuario_id),
-        competencia=competencia_da_compra(item.data, cartao.dia_fechamento) if cartao else competencia_de(item.data),
-        pago_em=item.data,
+        competencia=competencia_da_compra(data, cartao.dia_fechamento) if cartao else competencia_de(data),
+        pago_em=data,
         cartao_id=cartao.id if cartao else None,
         parcela_num=item.parcela_num,
         parcela_total=item.parcela_total,
@@ -154,19 +156,20 @@ def _criar_transacao(
 
 def _aplicar_conciliacao(db: Session, escopo: Escopo, item: ImportacaoItem, c: Conciliacao) -> None:
     item.conciliacao_tipo, item.conciliacao_alvo, item.motivo = c.tipo, c.alvo_id, c.explicacao[:255]
+    data, valor = obrigatorio(item.data, "data da linha"), obrigatorio(item.valor, "valor da linha")
     if c.tipo in ("conta_fixa", "renda"):
-        t = db.get(Transacao, c.alvo_id)
-        t.pago_em = item.data
+        t = obrigatorio(db.get(Transacao, c.alvo_id), "lançamento conciliado")
+        t.pago_em = data
         item.status, item.efeito, item.efeito_ref = "conciliado", "marcou_pago", t.id
     elif c.tipo == "fatura":
-        paga = FaturaPaga(cartao_id=c.alvo_id, competencia=c.competencia, valor=abs(item.valor), pago_em=item.data)
+        paga = FaturaPaga(cartao_id=c.alvo_id, competencia=c.competencia, valor=abs(valor), pago_em=data)
         db.add(paga)
         db.flush()
         item.status, item.efeito, item.efeito_ref = "conciliado", "fatura_paga", paga.id
     elif c.tipo == "acerto":
         eu, parceiro = escopo.usuario_id, escopo.parceiro_id
-        de, para = (eu, parceiro) if item.valor < 0 else (parceiro, eu)
-        acerto = Acerto(lar_id=escopo.lar_id, competencia=competencia_de(item.data), de_usuario=de, para_usuario=para, valor=abs(item.valor))
+        de, para = (eu, parceiro) if valor < 0 else (parceiro, eu)
+        acerto = Acerto(lar_id=escopo.lar_id, competencia=competencia_de(data), de_usuario=de, para_usuario=para, valor=abs(valor))
         db.add(acerto)
         db.flush()
         item.status, item.efeito, item.efeito_ref = "conciliado", "acerto", acerto.id
@@ -224,7 +227,7 @@ def importar(
     competencias = _competencias(leitura, cartao)
     if competencias:
         gerar_meses(db, escopo, competencias)
-    datas = [l.data for l in validas] or [date.today()]
+    datas = [l.data for l in validas if l.data] or [date.today()]
     ctx = _montar_contexto(db, escopo, competencias, min(datas), max(datas), extrato_cartao=cartao is not None)
 
     categorias = db.query(Categoria).filter(filtro_visivel(Categoria, escopo)).all()
@@ -253,7 +256,10 @@ def importar(
             item.parcela_num, item.parcela_total = parcela if parcela else (None, None)
             chave = (linha.data, linha.valor, item.descricao_normalizada)
             ocorrencias[chave] += 1
-            candidatos[id(item)] = hash_dedup(escopo.usuario_id, conta, linha.data, linha.valor, item.descricao_normalizada, ocorrencias[chave], linha.fitid)
+            candidatos[id(item)] = hash_dedup(
+                escopo.usuario_id, conta, obrigatorio(linha.data, "data"), obrigatorio(linha.valor, "valor"),
+                item.descricao_normalizada, ocorrencias[chave], linha.fitid,
+            )
 
         # Deduplicação contra importações anteriores, numa consulta só.
         hashes = set(candidatos.values())

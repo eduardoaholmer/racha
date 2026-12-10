@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.automacoes.motor import Acao, Condicao, Fato, Regra, aplicar, casa
+from app.core.tipos import obrigatorio
 from app.crud.escopo import Escopo, escopo_de, filtro_visivel
 from app.crud.painel import divisao_do_mes, itens_a_pagar, saldo_previsto_do_mes
 from app.importacao.assinaturas import Ocorrencia, detectar_assinaturas
@@ -254,7 +255,7 @@ def assinatura_para_conta_fixa(db: Session, escopo: Escopo, estabelecimento: str
         Transacao.pulada.is_(False), Transacao.recorrencia_id.is_(None), Transacao.parcela_num.is_(None),
         Transacao.data >= hoje - timedelta(days=400),
     ).all()
-    detectadas = detectar_assinaturas([Ocorrencia(t.estabelecimento, t.descricao, t.data, t.valor) for t in transacoes], hoje)
+    detectadas = detectar_assinaturas([Ocorrencia(t.estabelecimento or estabelecimento, t.descricao, t.data, t.valor) for t in transacoes], hoje)
     if not detectadas:
         raise ErroAutomacao("Não encontramos uma cobrança mensal recorrente para este estabelecimento")
     if not registrar(db, escopo.usuario_id, "assinatura", f"Assinatura {estabelecimento} virou conta fixa", f"assinatura:{estabelecimento}"):
@@ -263,7 +264,7 @@ def assinatura_para_conta_fixa(db: Session, escopo: Escopo, estabelecimento: str
     assinatura = detectadas[0]
     categoria_id = Counter(t.categoria_id for t in transacoes).most_common(1)[0][0]
     cartao_id = Counter(t.cartao_id for t in transacoes).most_common(1)[0][0]
-    categoria = db.get(Categoria, categoria_id)
+    categoria = obrigatorio(db.get(Categoria, categoria_id), "categoria")
     rec = Recorrencia(
         descricao=assinatura.nome[:255], valor_previsto=assinatura.valor_mensal, tipo=TipoTransacao.DESPESA,
         categoria_id=categoria_id, dia_vencimento=assinatura.ultima_cobranca.day,

@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
+from app.core.tipos import obrigatorio
 from app.crud.carregar import Lancamento, da_casa, lancamentos, pessoais_de, renda_do_mes
 from app.crud.escopo import Escopo
 from app.crud.fatura import fatura_do_mes
@@ -60,7 +61,7 @@ def rendas_do_mes(db: Session, escopo: Escopo, comp: date) -> dict[int, Decimal]
 
 
 def divisao_do_mes(db: Session, escopo: Escopo, comp: date) -> tuple[ResultadoDivisao, list[Lancamento], Lar]:
-    lar = db.get(Lar, escopo.lar_id)
+    lar = obrigatorio(db.get(Lar, escopo.lar_id), "casa")
     itens = despesas_da_casa(db, escopo, comp)
     acertos = [
         AcertoFeito(a.de_usuario, a.para_usuario, a.valor)

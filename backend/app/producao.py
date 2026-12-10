@@ -7,14 +7,23 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI
-from starlette.middleware.gzip import GZipMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.staticfiles import StaticFiles
 
 from app.main import app as api
 
 ESTATICOS = Path(os.environ.get("ESTATICOS_DIR", "/app/static"))
 SEM_CACHE = {"sw.js", "index.html", "manifest.webmanifest", "registerSW.js"}
+
+# O token de sessão fica no localStorage (o service worker e a fila offline precisam dele), então a defesa
+# principal contra XSS é não deixar script de fora rodar: só scripts da própria origem, sem inline nem eval.
+# style-src-attr 'unsafe-inline' cobre os style={{...}} do React; não executa código.
+CSP = "; ".join([
+    "default-src 'self'", "script-src 'self'", "style-src 'self'", "style-src-attr 'unsafe-inline'",
+    "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self'", "worker-src 'self'",
+    "manifest-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
+])
 
 
 class Spa(StaticFiles):
@@ -28,6 +37,7 @@ class Spa(StaticFiles):
                 raise
             path, resposta = "index.html", await super().get_response("index.html", scope)
         nome = Path(path).name
+        resposta.headers["Content-Security-Policy"] = CSP
         if nome in SEM_CACHE or path in ("", "."):
             resposta.headers["Cache-Control"] = "no-cache"  # nova versão do SW/HTML chega no próximo acesso
         elif path.startswith("assets/"):

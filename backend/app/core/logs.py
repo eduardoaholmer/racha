@@ -16,7 +16,7 @@ CAMPOS_PERMITIDOS = {
 
 class FormatoJson(logging.Formatter):
     def format(self, registro: logging.LogRecord) -> str:
-        dados = {
+        dados: dict[str, object] = {
             "ts": datetime.fromtimestamp(registro.created, UTC).isoformat(timespec="milliseconds"),
             "nivel": registro.levelname,
             "logger": registro.name,

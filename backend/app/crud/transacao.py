@@ -3,6 +3,7 @@ from datetime import date
 
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.tipos import obrigatorio
 from app.crud.escopo import Escopo, filtro_visivel
 from app.importacao.normalizacao import chave_estabelecimento, normalizar_descricao
 from app.models.cartao import Cartao
@@ -91,7 +92,7 @@ def criar_transacao(
 
     grupo = uuid.uuid4()
     valores = dividir_em_parcelas(dados.valor, dados.parcelas)
-    primeira = None
+    primeira: Transacao | None = None
     for i, valor in enumerate(valores):
         mes = somar_meses(competencia_de(dados.data), i)
         parcela = dados.model_copy(update={"valor": valor, "data": dia_no_mes(mes, dados.data.day)})
@@ -106,6 +107,7 @@ def criar_transacao(
         db.add(transacao)
         primeira = primeira or transacao
     db.commit()
+    primeira = obrigatorio(primeira, "primeira parcela")
     db.refresh(primeira)
     return primeira
 

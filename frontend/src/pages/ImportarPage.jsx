@@ -199,7 +199,9 @@ function ItemRevisao({ item, categorias, aoResolver }) {
   const { lar } = useAuth();
   const avisar = useToast();
   const tipo = Number(item.valor) < 0 ? "DESPESA" : "RECEITA";
-  const opcoes = categorias.filter((c) => c.tipo === tipo);
+  // A sugerida vem primeiro: no celular os chips rolam na horizontal e ela ficaria escondida.
+  const sugerida = item.categoria_sugerida?.id;
+  const opcoes = categorias.filter((c) => c.tipo === tipo).sort((a, b) => (b.id === sugerida) - (a.id === sugerida));
   const [categoriaId, setCategoriaId] = useState(item.categoria_sugerida?.id ?? opcoes[0]?.id ?? "");
   const [daCasa, setDaCasa] = useState(false);
   const [salvando, setSalvando] = useState(false);

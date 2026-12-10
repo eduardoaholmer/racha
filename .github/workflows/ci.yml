@@ -41,6 +41,8 @@ jobs:
       - run: pip install -r requirements.txt pip-audit
       - name: Lint
         run: ruff check app tests scripts
+      - name: Tipos
+        run: mypy app
       - name: Migrações do zero
         run: alembic upgrade head
       - name: Migrações batem com os models

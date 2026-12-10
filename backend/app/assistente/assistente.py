@@ -11,6 +11,7 @@ from app.assistente.consultas import CONSULTAS, Quem
 from app.assistente.entidades import CASA, PARCEIRO, Alvo, Catalogo, Entidades, Periodo, extrair
 from app.assistente.intencoes import CLASSIFICADOR, LIMIAR, Classificacao
 from app.assistente.texto import normalizar, sem_acento, tokens
+from app.core.tipos import obrigatorio
 from app.crud.escopo import Escopo, filtro_visivel
 from app.models.categoria import Categoria
 from app.models.transacao import Transacao
@@ -175,7 +176,7 @@ def responder(
     forcar_intencao: str | None = None, hoje: date | None = None,
 ) -> RespostaAssistente:
     hoje = hoje or date.today()
-    parceiro = db.get(Usuario, escopo.parceiro_id).nome if escopo.parceiro_id else None
+    parceiro = obrigatorio(db.get(Usuario, escopo.parceiro_id), "parceiro").nome if escopo.parceiro_id else None
     quem = Quem(usuario, escopo, parceiro.split()[0] if parceiro else None)
     catalogo = montar_catalogo(db, escopo, parceiro)
     ents = extrair(pergunta, catalogo, hoje)
@@ -194,7 +195,7 @@ def responder(
         return RespostaAssistente(f"Oi, {nome}! Pergunte sobre os gastos de vocês ou sobre como usar o Racha.", "saudacao",
                                   cls.confianca, "saudacao", sugestoes=SUGESTOES_INICIAIS)
     if decisao.origem == "esclarecimento":
-        opcoes = [{"intencao": i, "rotulo": ROTULOS[i].capitalize()} for i in (cls.intencao, cls.segunda)]
+        opcoes = [{"intencao": i, "rotulo": ROTULOS[i].capitalize()} for i in (cls.intencao, cls.segunda) if i]
         return RespostaAssistente("Fiquei em dúvida entre duas coisas. Qual delas você quer saber?", None, cls.confianca, "esclarecimento",
                                   opcoes=opcoes, contexto=_contexto(cls.intencao, ents))
     if decisao.origem == "conhecimento":
@@ -204,4 +205,4 @@ def responder(
             "Não entendi essa. Eu respondo sobre gastos, contas a pagar, divisão da casa, fatura, orçamentos, reserva e como usar o app. Tente uma destas:",
             None, cls.confianca, "fallback", sugestoes=SUGESTOES_INICIAIS,
         )
-    return _executar(db, quem, decisao.intencao, ents, decisao.confianca, decisao.origem)
+    return _executar(db, quem, obrigatorio(decisao.intencao, "intenção"), ents, decisao.confianca, decisao.origem)

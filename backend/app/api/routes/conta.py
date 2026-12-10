@@ -2,6 +2,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
@@ -27,7 +28,7 @@ from app.models.usuario import Usuario
 router = APIRouter(prefix="/conta", tags=["Privacidade"])
 
 # Itens que podem ser pessoais ou da casa (têm usuario_id e lar_id): mesmas regras de visibilidade do app.
-COMPARTILHAVEIS = {
+COMPARTILHAVEIS: dict[str, Any] = {
     "categorias": Categoria, "transacoes": Transacao, "contas_fixas": Recorrencia, "cartoes": Cartao,
     "regras": RegraAutomacao, "orcamentos": Orcamento, "importacoes": Importacao,
 }

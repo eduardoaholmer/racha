@@ -8,6 +8,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.deps import competencia_obrigatoria, get_current_usuario, get_db, get_escopo
+from app.core.tipos import obrigatorio
 from app.crud.carregar import Lancamento, lancamentos, pessoais_de, visiveis
 from app.crud.escopo import Escopo
 from app.crud.painel import despesas_da_casa, divisao_do_mes, itens_a_pagar, rendas_do_mes, saldo_previsto_do_mes
@@ -176,7 +177,7 @@ def moradia(
         renda = rendas[escopo.usuario_id]
         fracao = Decimal("1")
         if escopo.lar_id is not None:
-            regra = db.get(Lar, escopo.lar_id).regra_divisao
+            regra = obrigatorio(db.get(Lar, escopo.lar_id), "casa").regra_divisao
             fracao = fracao_de(escopo.usuario_id, list(escopo.membros), regra, rendas)
         itens = [(l.descricao, l.icone, centavos(l.valor * fracao)) for l in da_casa_itens]
         itens += [(l.descricao, l.icone, l.valor) for l in minhas]
@@ -217,7 +218,7 @@ def reserva(db: Session = Depends(get_db), escopo: Escopo = Depends(get_escopo))
         acumulado += por_mes[comp]
         serie.append(PontoReserva(competencia=comp, acumulado=centavos(acumulado)))
     total = casa + pessoal
-    meta = db.get(Lar, escopo.lar_id).meta_reserva if escopo.lar_id else None
+    meta = obrigatorio(db.get(Lar, escopo.lar_id), "casa").meta_reserva if escopo.lar_id else None
     return Reserva(
         casa=centavos(casa), pessoal=centavos(pessoal), total=centavos(total), meta=meta,
         pct_meta=percentual(total, meta) if meta else None, serie=serie,

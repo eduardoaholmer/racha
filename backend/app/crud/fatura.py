@@ -1,7 +1,9 @@
+from collections.abc import Mapping
 from datetime import date
 
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.tipos import obrigatorio
 from app.models.cartao import Cartao, FaturaPaga
 from app.models.transacao import Transacao
 from app.models.usuario import Usuario
@@ -35,7 +37,7 @@ def pagamentos_do_cartao(db: Session, cartao_id: int) -> dict[date, FaturaPaga]:
     return {f.competencia: f for f in db.query(FaturaPaga).filter(FaturaPaga.cartao_id == cartao_id)}
 
 
-def resumo_fatura(cartao: Cartao, comp: date, totais: dict[date, object], pagas: set[date], hoje: date) -> FaturaResumo:
+def resumo_fatura(cartao: Cartao, comp: date, totais: Mapping[date, object], pagas: set[date], hoje: date) -> FaturaResumo:
     return FaturaResumo(
         competencia=comp,
         valor=centavos(totais.get(comp, ZERO)),
@@ -57,7 +59,7 @@ def resumo_do_cartao(db: Session, cartao: Cartao, comp: date, hoje: date) -> Car
     proximas = [resumo_fatura(cartao, somar_meses(comp, i), totais, pagas, hoje) for i in range(MESES_PROJETADOS)]
     return CartaoComFaturas(
         **CartaoResponse.model_validate(cartao).model_dump(exclude={"da_casa"}),
-        titular=db.get(Usuario, cartao.usuario_id).nome,
+        titular=obrigatorio(db.get(Usuario, cartao.usuario_id), "titular").nome,
         limite_livre=limite_livre(cartao.limite, compras, pagas),
         fatura=proximas[0],
         proximas=proximas,

@@ -6,6 +6,7 @@ intenções ("gastar", "mes") pesam pouco; as que distinguem ("fatura", "dever")
 """
 import math
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from app.assistente.exemplos import EXEMPLOS
@@ -44,7 +45,7 @@ class ClassificadorIntencoes:
         n = len(docs)
         df = Counter(t for _, doc in docs for t in doc)
         self.idf = {t: math.log((1 + n) / (1 + c)) + 1 for t, c in df.items()}
-        somas: dict[str, Counter] = {}
+        somas: dict[str, Counter[str]] = {}
         for intencao, doc in docs:
             somas.setdefault(intencao, Counter()).update(self._vetor(doc))
         self.centroides = {i: self._normalizar(v) for i, v in somas.items()}
@@ -53,7 +54,7 @@ class ClassificadorIntencoes:
         return {t: (1 + math.log(c)) * self.idf.get(t, 0.0) for t, c in contagem.items() if t in self.idf}
 
     @staticmethod
-    def _normalizar(v: dict[str, float]) -> dict[str, float]:
+    def _normalizar(v: Mapping[str, float]) -> dict[str, float]:
         norma = math.sqrt(sum(x * x for x in v.values())) or 1.0
         return {t: x / norma for t, x in v.items()}
 
