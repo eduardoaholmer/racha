@@ -9,6 +9,7 @@ import signal
 import time
 from datetime import UTC, datetime
 
+from app.automacoes.servico import verificar_orcamentos
 from app.core.logs import configurar_logs
 from app.db.session import SessionLocal
 from app.notificacoes.despachante import despachar
@@ -27,7 +28,7 @@ def _parar(*_):
 def ciclo() -> None:
     agora = datetime.now(UTC)
     with SessionLocal() as db:
-        novos = planejar_todos(db, agora)
+        novos = planejar_todos(db, agora) + verificar_orcamentos(db, agora)
         resultado = despachar(db, agora, enviar_webpush)
     log.info("ciclo concluido", extra={"planejados": novos, "despachados": dict(resultado)})
 

@@ -8,17 +8,19 @@ import hashlib
 import logging
 import time
 from collections import Counter
-from collections.abc import Callable
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
+from app.automacoes.motor import Fato
+from app.automacoes.motor import aplicar as aplicar_regras
+from app.automacoes.servico import contar_execucoes, regras_do_escopo
 from app.crud.carregar import da_casa, pessoais_de
 from app.crud.escopo import Escopo, filtro_visivel
 from app.crud.fatura import fatura_do_mes
-from app.importacao.classificador import Categorizador, Exemplo
+from app.importacao.classificador import Categorizador, Exemplo, Sugestao
 from app.importacao.conciliacao import (
     Conciliacao,
     ContaAberta,
@@ -51,7 +53,6 @@ from app.services.recorrencias import gerar_meses
 log = logging.getLogger("racha.importacao")
 
 MAX_HISTORICO_TREINO = 3000
-Regras = Callable[[str, str], tuple[int, str] | None]
 
 
 class ErroImportacao(ValueError):
@@ -125,17 +126,20 @@ def _montar_contexto(db: Session, escopo: Escopo, competencias: list[date], inic
 
 # ---------- efeitos ----------
 
-def _criar_transacao(db: Session, escopo: Escopo, item: ImportacaoItem, categoria: Categoria, cartao: Cartao | None, da_casa_: bool) -> Transacao:
+def _criar_transacao(
+    db: Session, escopo: Escopo, item: ImportacaoItem, categoria: Categoria, cartao: Cartao | None, da_casa_: bool,
+    pago_por: int | None = None, descricao: str | None = None,
+) -> Transacao:
     t = Transacao(
         tipo=categoria.tipo,
-        descricao=item.descricao_original[:255] or categoria.nome,
+        descricao=(descricao or item.descricao_original)[:255] or categoria.nome,
         estabelecimento=item.estabelecimento[:80],
         valor=abs(item.valor),
         data=item.data,
         categoria_id=categoria.id,
         usuario_id=escopo.usuario_id,
         lar_id=escopo.lar_id if da_casa_ and escopo.lar_id else None,
-        pago_por=cartao.usuario_id if cartao else escopo.usuario_id,
+        pago_por=cartao.usuario_id if cartao else (pago_por if pago_por and escopo.pode_pagar(pago_por) else escopo.usuario_id),
         competencia=competencia_da_compra(item.data, cartao.dia_fechamento) if cartao else competencia_de(item.data),
         pago_em=item.data,
         cartao_id=cartao.id if cartao else None,
@@ -196,7 +200,6 @@ def importar(
     nome_arquivo: str,
     conteudo: bytes,
     cartao: Cartao | None = None,
-    regras: Regras | None = None,
 ) -> tuple[Importacao, bool]:
     """Importa um extrato. Devolve (lote, ja_existia). Reenviar o mesmo arquivo não reprocessa."""
     arquivo_hash = hashlib.sha256(conteudo).hexdigest()
@@ -227,7 +230,9 @@ def importar(
     categorias = db.query(Categoria).filter(filtro_visivel(Categoria, escopo)).all()
     por_id = {c.id: c for c in categorias}
     classes = {tipo: {c.id for c in categorias if c.tipo == tipo} for tipo in TipoTransacao}
-    categorizador = Categorizador(_exemplos_de_treino(db, escopo), {c.id: c.nome for c in categorias}, regras)
+    categorizador = Categorizador(_exemplos_de_treino(db, escopo), {c.id: c.nome for c in categorias})
+    regras = regras_do_escopo(db, escopo)
+    usos_regras: Counter = Counter()
 
     conta = f"cartao:{cartao.id}" if cartao else "conta"
     candidatos = {}
@@ -255,7 +260,8 @@ def importar(
         ja_vistos = {h for (h,) in db.query(ImportacaoItem.hash_dedup).filter(ImportacaoItem.hash_dedup.in_(hashes))} if hashes else set()
 
         usados: set = set()
-        _processar(db, escopo, itens, candidatos, ja_vistos, ctx, usados, categorizador, classes, por_id, cartao)
+        _processar(db, escopo, itens, candidatos, ja_vistos, ctx, usados, categorizador, classes, por_id, cartao, regras, usos_regras)
+        contar_execucoes(db, usos_regras, datetime.now(UTC))
     db.flush()
 
     contagem = Counter(item.status for item, _ in itens)
@@ -275,7 +281,7 @@ def importar(
     return lote, False
 
 
-def _processar(db, escopo, itens, candidatos, ja_vistos, ctx, usados, categorizador, classes, por_id, cartao) -> None:
+def _processar(db, escopo, itens, candidatos, ja_vistos, ctx, usados, categorizador, classes, por_id, cartao, regras, usos_regras) -> None:
     """Decide o destino de cada linha válida: duplicada, conciliada, lançada ou para revisão."""
     for item, linha in itens:
         if item.status == "invalido":
@@ -302,14 +308,26 @@ def _processar(db, escopo, itens, candidatos, ja_vistos, ctx, usados, categoriza
             continue
 
         tipo = TipoTransacao.DESPESA if linha.valor < 0 else TipoTransacao.RECEITA
-        sugestao = categorizador.sugerir(item.descricao_normalizada, item.estabelecimento, classes[tipo])
+        # Regras do usuário vêm antes de memória e modelo (Frente 3).
+        por_regra = aplicar_regras(regras, Fato(linha.descricao, item.estabelecimento, abs(linha.valor), tipo.value))
+        for regra_id, _ in por_regra.regras:
+            usos_regras[regra_id] += 1
+        nomes_regras = ", ".join(f"“{n}”" for _, n in por_regra.regras)
+        if por_regra.ignorar:
+            item.status, item.motivo = "ignorado", f"Regra {nomes_regras}: ignorar"[:255]
+            continue
+        if por_regra.categoria_id in classes[tipo]:
+            sugestao = Sugestao(por_regra.categoria_id, 1.0, "regra", f"Regra {nomes_regras}")
+        else:
+            sugestao = categorizador.sugerir(item.descricao_normalizada, item.estabelecimento, classes[tipo])
         item.categoria_sugerida_id = sugestao.categoria_id
         item.confianca = Decimal(str(sugestao.confianca))
         item.origem_sugestao = sugestao.origem
         item.motivo = sugestao.explicacao[:255]
         if sugestao.automatica:
             categoria = por_id[sugestao.categoria_id]
-            _criar_transacao(db, escopo, item, categoria, cartao, da_casa_=categoria.lar_id is not None)
+            da_casa_ = por_regra.da_casa if por_regra.da_casa is not None else categoria.lar_id is not None
+            _criar_transacao(db, escopo, item, categoria, cartao, da_casa_, pago_por=por_regra.pago_por, descricao=por_regra.descricao)
             item.status = "lancado"
         else:
             item.status = "revisar"

@@ -1,4 +1,5 @@
 from app.models.acerto import Acerto
+from app.models.automacao import ExecucaoAutomacao, Fechamento, Orcamento, RegraAutomacao, SugestaoDispensada
 from app.models.cartao import Cartao, FaturaPaga
 from app.models.categoria import Categoria
 from app.models.convite import Convite
@@ -13,6 +14,11 @@ from app.models.usuario import Usuario
 __all__ = [
     "Acerto",
     "Cartao",
+    "ExecucaoAutomacao",
+    "Fechamento",
+    "Orcamento",
+    "RegraAutomacao",
+    "SugestaoDispensada",
     "Categoria",
     "Convite",
     "FaturaPaga",

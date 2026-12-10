@@ -16,6 +16,7 @@ from app.schemas.painel import ItemConta
 from app.schemas.transacao import status_da_conta
 from app.services.dinheiro import ZERO
 from app.services.divisao import AcertoFeito, ItemCasa, ResultadoDivisao, calcular_divisao
+from app.services.previsao import SaldoPrevistoCalculado, calcular_saldo_previsto
 
 DESPESA = Transacao.tipo == TipoTransacao.DESPESA
 
@@ -70,3 +71,23 @@ def divisao_do_mes(db: Session, escopo: Escopo, comp: date) -> tuple[ResultadoDi
         list(escopo.membros), lar.regra_divisao, rendas_do_mes(db, escopo, comp), acertos,
     )
     return resultado, itens, lar
+
+
+def minha_parte_da_casa(db: Session, escopo: Escopo, comp: date) -> Decimal:
+    if escopo.lar_id is None:
+        return ZERO
+    resultado, _, _ = divisao_do_mes(db, escopo, comp)
+    return resultado.parte_justa[escopo.usuario_id]
+
+
+def saldo_previsto_do_mes(db: Session, escopo: Escopo, orcamento_dia_a_dia: Decimal, comp: date) -> SaldoPrevistoCalculado:
+    despesas = lancamentos(db, pessoais_de(escopo.usuario_id) & DESPESA, [comp])
+    contas = sum((l.valor for l in despesas if l.vencimento is not None or l.cartao_id is not None), ZERO)
+    dia_a_dia = sum((l.valor for l in despesas if l.vencimento is None and l.cartao_id is None), ZERO)
+    return calcular_saldo_previsto(
+        renda_do_mes(db, escopo.usuario_id, comp),
+        minha_parte_da_casa(db, escopo, comp),
+        contas,
+        gasto_dia_a_dia=dia_a_dia,
+        orcamento=orcamento_dia_a_dia,
+    )

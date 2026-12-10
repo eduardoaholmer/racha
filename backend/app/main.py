@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
     auth,
+    automacoes,
     cartao,
     categoria,
     dashboard,
@@ -37,6 +38,7 @@ app.include_router(painel.router)
 app.include_router(importacao.router)
 app.include_router(notificacoes.router)
 app.include_router(notificacoes.calendario_router)
+app.include_router(automacoes.router)
 
 
 @app.get("/")

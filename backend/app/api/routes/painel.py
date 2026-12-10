@@ -8,9 +8,9 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.deps import competencia_obrigatoria, get_current_usuario, get_db, get_escopo
-from app.crud.carregar import Lancamento, lancamentos, pessoais_de, renda_do_mes, visiveis
+from app.crud.carregar import Lancamento, lancamentos, pessoais_de, visiveis
 from app.crud.escopo import Escopo
-from app.crud.painel import despesas_da_casa, divisao_do_mes, itens_a_pagar, rendas_do_mes
+from app.crud.painel import despesas_da_casa, divisao_do_mes, itens_a_pagar, rendas_do_mes, saldo_previsto_do_mes
 from app.models.acerto import Acerto
 from app.models.categoria import Categoria
 from app.models.enums import PapelCategoria, TipoTransacao
@@ -38,7 +38,6 @@ from app.services.datas import competencia_de, somar_meses
 from app.services.dinheiro import ZERO, centavos, percentual
 from app.services.divisao import ResultadoDivisao, fracao_de
 from app.services.moradia import REFERENCIA, calcular_moradia
-from app.services.previsao import calcular_saldo_previsto
 from app.services.recorrencias import gerar_meses
 
 router = APIRouter(tags=["Painel"])
@@ -142,13 +141,6 @@ def registrar_acerto(
 
 # ---------- Saldo previsto ----------
 
-def _minha_parte_da_casa(db: Session, escopo: Escopo, comp: date) -> Decimal:
-    if escopo.lar_id is None:
-        return ZERO
-    resultado, _, _ = divisao_do_mes(db, escopo, comp)
-    return resultado.parte_justa[escopo.usuario_id]
-
-
 @router.get("/saldo-previsto", response_model=SaldoPrevisto)
 def saldo_previsto(
     competencia: date = Depends(competencia_obrigatoria),
@@ -157,16 +149,7 @@ def saldo_previsto(
     usuario: Usuario = Depends(get_current_usuario),
 ):
     gerar_meses(db, escopo, [competencia])
-    despesas = lancamentos(db, pessoais_de(escopo.usuario_id) & DESPESA, [competencia])
-    contas = sum((l.valor for l in despesas if l.vencimento is not None or l.cartao_id is not None), ZERO)
-    dia_a_dia = sum((l.valor for l in despesas if l.vencimento is None and l.cartao_id is None), ZERO)
-    calc = calcular_saldo_previsto(
-        renda_do_mes(db, escopo.usuario_id, competencia),
-        _minha_parte_da_casa(db, escopo, competencia),
-        contas,
-        gasto_dia_a_dia=dia_a_dia,
-        orcamento=usuario.orcamento_dia_a_dia,
-    )
+    calc = saldo_previsto_do_mes(db, escopo, usuario.orcamento_dia_a_dia, competencia)
     return SaldoPrevisto(**calc.__dict__, tem_lar=escopo.lar_id is not None)
 
 
