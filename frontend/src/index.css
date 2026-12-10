@@ -292,12 +292,12 @@ button, input, select { font: inherit; color: inherit; }
 .cartao-topo, .cartao-meio, .cartao-base { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
 .cartao-base { align-items: flex-end; }
 .cartao-nome { font-size: 13px; font-weight: 600; }
-.cartao-status { padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 16%, transparent); font-size: 11px; font-weight: 600; }
+.cartao-status { padding: 3px 8px; border-radius: 999px; background: rgb(0 0 0 / 0.22); font-size: 11px; font-weight: 600; }
 .chip-cartao { width: 34px; height: 26px; border-radius: 6px; background: #cfc6ad; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 0 6px; }
 .chip-cartao span { height: 1px; background: rgba(0, 0, 0, 0.25); }
 .cartao-campo { display: flex; flex-direction: column; gap: 3px; }
 .cartao-campo.dir { align-items: flex-end; }
-.cartao-rotulo { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.cartao-rotulo { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.92; }
 .cartao-valor { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .faturas-prox { position: relative; }
@@ -472,3 +472,9 @@ button, input, select { font: inherit; color: inherit; }
 
 .lista-simples { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .card-titulo svg { vertical-align: -3px; margin-right: 4px; }
+
+/* Enquanto o card carrega, ocupa a altura aproximada do conteúdo final (CLS). */
+.card:has(> [aria-busy="true"]) { min-height: var(--reserva, auto); }
+.carregando-pagina { min-height: 60vh; }
+/* Texto auxiliar dentro de chip selecionado herda a cor do chip (contraste no fundo lima). */
+.chip .linha-sub { color: inherit; }

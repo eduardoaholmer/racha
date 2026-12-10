@@ -32,7 +32,7 @@ function Graficos({ mes }) {
 
   return (
     <div className="grade-2">
-      <Card>
+      <Card reserva={300}>
         <h2 className="card-titulo">Receitas x despesas</h2>
         <EstadoCard {...resumo} linhas={2} />
         {resumo.dados && (
@@ -52,7 +52,7 @@ function Graficos({ mes }) {
           </div>
         )}
       </Card>
-      <Card>
+      <Card reserva={300}>
         <h2 className="card-titulo">Gastos por categoria</h2>
         <EstadoCard {...gastos} linhas={2} />
         {gastos.dados &&

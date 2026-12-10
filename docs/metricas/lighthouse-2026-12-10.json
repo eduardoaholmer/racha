@@ -1,0 +1,57 @@
+[
+  {
+    "pagina": "login",
+    "performance": 97,
+    "acessibilidade": 100,
+    "boas_praticas": 100,
+    "seo": 100,
+    "lcp_ms": 2326,
+    "tbt_ms": 6,
+    "cls": 0,
+    "falhas_a11y": []
+  },
+  {
+    "pagina": "visao-geral",
+    "performance": 100,
+    "acessibilidade": 100,
+    "boas_praticas": 100,
+    "seo": 63,
+    "lcp_ms": 832,
+    "tbt_ms": 63,
+    "cls": 0.058,
+    "falhas_a11y": []
+  },
+  {
+    "pagina": "transacoes",
+    "performance": 96,
+    "acessibilidade": 100,
+    "boas_praticas": 100,
+    "seo": 63,
+    "lcp_ms": 652,
+    "tbt_ms": 211,
+    "cls": 0.002,
+    "falhas_a11y": []
+  },
+  {
+    "pagina": "assistente",
+    "performance": 100,
+    "acessibilidade": 100,
+    "boas_praticas": 100,
+    "seo": 63,
+    "lcp_ms": 652,
+    "tbt_ms": 47,
+    "cls": 0.004,
+    "falhas_a11y": []
+  },
+  {
+    "pagina": "importar",
+    "performance": 99,
+    "acessibilidade": 100,
+    "boas_praticas": 100,
+    "seo": 63,
+    "lcp_ms": 832,
+    "tbt_ms": 148,
+    "cls": 0,
+    "falhas_a11y": []
+  }
+]

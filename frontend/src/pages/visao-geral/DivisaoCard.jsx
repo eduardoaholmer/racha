@@ -15,7 +15,7 @@ const MAX_LINHAS = 7;
 
 function SemParceiro() {
   return (
-    <Card>
+    <Card reserva={620}>
       <div className="card-cab">
         <h2 className="card-titulo">Divisão da casa</h2>
         <IconeCirculo icone={Scale} />
@@ -53,7 +53,7 @@ function Divisao() {
   const pendente = dados?.pendente;
 
   return (
-    <Card>
+    <Card reserva={620}>
       <div className="card-cab">
         <div className="card-cab-texto">
           <h2 className="card-titulo">Divisão da casa</h2>

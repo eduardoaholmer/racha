@@ -24,7 +24,7 @@ export function AssinaturasCard() {
   }
   if (!dados?.ativas) return null;
   return (
-    <Card>
+    <Card reserva={290}>
       <div className="card-cab">
         <div className="card-cab-texto">
           <h2 className="card-titulo">Assinaturas encontradas</h2>

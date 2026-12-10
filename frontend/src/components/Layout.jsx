@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { FilaProvider } from "../context/FilaContext";
 import { MesProvider } from "../context/MesContext";
@@ -13,7 +14,9 @@ export function Layout() {
         <Sidebar />
         <main className="principal">
           <CabecalhoMes />
-          <Outlet />
+          <Suspense fallback={<div className="carregando-pagina" aria-busy="true" aria-label="Carregando" />}>
+            <Outlet />
+          </Suspense>
         </main>
         <BarraAbas />
       </div>

@@ -1,26 +1,28 @@
-import { useEffect } from "react";
+import { lazy, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-import { AssistentePage } from "./pages/AssistentePage";
-import { AutomacoesPage } from "./pages/AutomacoesPage";
-import { ContaPage } from "./pages/ContaPage";
-import { CartoesPage } from "./pages/CartoesPage";
-import { CategoriasPage } from "./pages/CategoriasPage";
-import { ContasDaCasaPage } from "./pages/ContasDaCasaPage";
-import { ContasDoMesPage } from "./pages/ContasDoMesPage";
 import { ConvitePage } from "./pages/ConvitePage";
 import { useToast } from "./context/ToastContext";
 import { iniciarPwa } from "./lib/pwa";
-import { ImportarPage } from "./pages/ImportarPage";
 import { LoginPage } from "./pages/LoginPage";
-import { NossaCasaPage } from "./pages/NossaCasaPage";
-import { NotificacoesPage } from "./pages/NotificacoesPage";
-import { NossaRendaPage } from "./pages/NossaRendaPage";
-import { NossaReservaPage } from "./pages/NossaReservaPage";
 import { RegisterPage } from "./pages/RegisterPage";
-import { TransacoesPage } from "./pages/TransacoesPage";
 import { VisaoGeralPage } from "./pages/visao-geral/VisaoGeralPage";
+
+// Login e Visão geral vêm no bundle inicial; as outras telas carregam sob demanda.
+const AssistentePage = lazy(() => import("./pages/AssistentePage").then((m) => ({ default: m.AssistentePage })));
+const AutomacoesPage = lazy(() => import("./pages/AutomacoesPage").then((m) => ({ default: m.AutomacoesPage })));
+const ContaPage = lazy(() => import("./pages/ContaPage").then((m) => ({ default: m.ContaPage })));
+const CartoesPage = lazy(() => import("./pages/CartoesPage").then((m) => ({ default: m.CartoesPage })));
+const CategoriasPage = lazy(() => import("./pages/CategoriasPage").then((m) => ({ default: m.CategoriasPage })));
+const ContasDaCasaPage = lazy(() => import("./pages/ContasDaCasaPage").then((m) => ({ default: m.ContasDaCasaPage })));
+const ContasDoMesPage = lazy(() => import("./pages/ContasDoMesPage").then((m) => ({ default: m.ContasDoMesPage })));
+const ImportarPage = lazy(() => import("./pages/ImportarPage").then((m) => ({ default: m.ImportarPage })));
+const NossaCasaPage = lazy(() => import("./pages/NossaCasaPage").then((m) => ({ default: m.NossaCasaPage })));
+const NotificacoesPage = lazy(() => import("./pages/NotificacoesPage").then((m) => ({ default: m.NotificacoesPage })));
+const NossaRendaPage = lazy(() => import("./pages/NossaRendaPage").then((m) => ({ default: m.NossaRendaPage })));
+const NossaReservaPage = lazy(() => import("./pages/NossaReservaPage").then((m) => ({ default: m.NossaReservaPage })));
+const TransacoesPage = lazy(() => import("./pages/TransacoesPage").then((m) => ({ default: m.TransacoesPage })));
 
 function usePwa() {
   const avisar = useToast();

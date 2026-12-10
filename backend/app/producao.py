@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
 
@@ -35,5 +36,8 @@ class Spa(StaticFiles):
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+# Sem proxy na frente comprimindo, o bundle ia cru (~3x maior). Respostas da API não refletem entrada
+# do usuário junto com segredos, então o risco de BREACH não se aplica aqui.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.mount("/api", api)
 app.mount("/", Spa(directory=ESTATICOS, html=True, check_dir=False), name="spa")

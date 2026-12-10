@@ -28,7 +28,7 @@ export function SaldoPrevistoCard() {
     : "";
 
   return (
-    <Card grande>
+    <Card grande reserva={350}>
       <div className="card-cab" style={{ gap: 16 }}>
         <div className="card-cab-texto" style={{ gap: 14 }}>
           <h2 className="card-titulo">Saldo previsto</h2>

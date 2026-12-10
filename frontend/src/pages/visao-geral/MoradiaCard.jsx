@@ -28,7 +28,7 @@ export function MoradiaCard() {
   const posRef = dados ? (Number(dados.referencia) / ESCALA_MAX) * 100 : 50;
 
   return (
-    <Card cresce>
+    <Card cresce reserva={420}>
       <div className="card-cab">
         <div className="card-cab-texto">
           <div className="pilha" style={{ gap: 4 }}>

@@ -46,7 +46,7 @@ export function ContasPagarCard() {
   }
 
   return (
-    <Card>
+    <Card reserva={290}>
       <div className="card-cab">
         <div className="card-cab-texto">
           <div className="card-titulo-linha">

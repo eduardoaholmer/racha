@@ -71,7 +71,7 @@ export function CartoesCard() {
   }
 
   return (
-    <Card>
+    <Card reserva={540}>
       <div className="card-cab">
         <div className="card-cab-texto">
           <h2 className="card-titulo">Cartões</h2>

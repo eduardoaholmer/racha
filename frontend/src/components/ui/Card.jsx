@@ -1,9 +1,10 @@
 import { RotateCw } from "lucide-react";
 
-export function Card({ children, grande = false, cresce = false, className = "", ...resto }) {
+/** `reserva`: altura aproximada do card pronto, ocupada enquanto carrega (evita o layout pular, CLS). */
+export function Card({ children, grande = false, cresce = false, className = "", reserva, style, ...resto }) {
   const classes = ["card", grande && "card-grande", cresce && "card-cresce", className].filter(Boolean).join(" ");
   return (
-    <section className={classes} {...resto}>
+    <section className={classes} style={reserva ? { ...style, "--reserva": `${reserva}px` } : style} {...resto}>
       {children}
     </section>
   );
