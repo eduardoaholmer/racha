@@ -1,9 +1,11 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_usuario, get_db
+from app.api.deps import competencia_opcional, get_db, get_escopo
 from app.crud.dashboard import calcular_resumo, gastos_por_categoria, ultimas_movimentacoes
-from app.models.usuario import Usuario
+from app.crud.escopo import Escopo
 from app.schemas.dashboard import GastoPorCategoria, ResumoResponse
 from app.schemas.transacao import TransacaoResponse
 
@@ -12,28 +14,22 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 @router.get("/resumo", response_model=ResumoResponse)
 def resumo(
-    ano: int | None = None,
-    mes: int | None = None,
+    competencia: date | None = Depends(competencia_opcional),
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_usuario),
+    escopo: Escopo = Depends(get_escopo),
 ):
-    return calcular_resumo(db, usuario.id, ano, mes)
+    return calcular_resumo(db, escopo, competencia)
 
 
 @router.get("/gastos-por-categoria", response_model=list[GastoPorCategoria])
 def gastos_categoria(
-    ano: int | None = None,
-    mes: int | None = None,
+    competencia: date | None = Depends(competencia_opcional),
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_usuario),
+    escopo: Escopo = Depends(get_escopo),
 ):
-    return gastos_por_categoria(db, usuario.id, ano, mes)
+    return gastos_por_categoria(db, escopo, competencia)
 
 
 @router.get("/ultimas-movimentacoes", response_model=list[TransacaoResponse])
-def ultimas(
-    limite: int = 10,
-    db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_usuario),
-):
-    return ultimas_movimentacoes(db, usuario.id, limite)
+def ultimas(limite: int = 10, db: Session = Depends(get_db), escopo: Escopo = Depends(get_escopo)):
+    return ultimas_movimentacoes(db, escopo, limite)

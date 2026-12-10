@@ -1,0 +1,18 @@
+line-length = 120
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = [
+  "E501",   # linhas longas: tolerado em strings/SQL; o formatador cuida do resto
+  "B008",   # Depends(...) em parâmetros é o padrão do FastAPI
+  "S101",   # assert nos testes
+  "UP007",  # X | None já é usado; regra redundante
+  "E741",   # "l" para linha/lançamento em compreensões curtas
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["S", "E731"]
+"app/models/*" = ["F821"]  # Mapped["Outro"]: referência em string resolvida pelo registro do SQLAlchemy
+"scripts/*" = ["S311"]  # random com semente para dados fictícios

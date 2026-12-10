@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_usuario, get_db
+from app.api.deps import get_db, get_escopo
 from app.crud.categoria import (
     atualizar_categoria,
     criar_categoria,
@@ -11,74 +11,63 @@ from app.crud.categoria import (
     get_categoria,
     listar_categorias,
 )
+from app.crud.escopo import Escopo
 from app.models.enums import TipoTransacao
-from app.models.usuario import Usuario
 from app.schemas.categoria import CategoriaCreate, CategoriaResponse, CategoriaUpdate
 
 router = APIRouter(prefix="/categorias", tags=["Categorias"])
 
+SEM_LAR = "Você ainda não faz parte de uma casa compartilhada"
 
-def _obter_categoria_ou_404(db: Session, categoria_id: int, usuario: Usuario):
-    categoria = get_categoria(db, categoria_id, usuario.id)
+
+def _obter_categoria_ou_404(db: Session, categoria_id: int, escopo: Escopo):
+    categoria = get_categoria(db, categoria_id, escopo)
     if categoria is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Categoria não encontrada")
     return categoria
 
 
 @router.post("/", response_model=CategoriaResponse, status_code=status.HTTP_201_CREATED)
-def criar(
-    dados: CategoriaCreate,
-    db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_usuario),
-):
-    if existe_categoria_com_nome(db, usuario.id, dados.nome, dados.tipo):
+def criar(dados: CategoriaCreate, db: Session = Depends(get_db), escopo: Escopo = Depends(get_escopo)):
+    if dados.da_casa and escopo.lar_id is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=SEM_LAR)
+    if existe_categoria_com_nome(db, escopo, dados.nome, dados.tipo):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Categoria já cadastrada")
-    return criar_categoria(db, usuario.id, dados)
+    try:
+        return criar_categoria(db, escopo, dados)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Categoria já cadastrada") from None
 
 
 @router.get("/", response_model=list[CategoriaResponse])
-def listar(
-    tipo: TipoTransacao | None = None,
-    db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_usuario),
-):
-    return listar_categorias(db, usuario.id, tipo)
+def listar(tipo: TipoTransacao | None = None, db: Session = Depends(get_db), escopo: Escopo = Depends(get_escopo)):
+    return listar_categorias(db, escopo, tipo)
 
 
 @router.get("/{categoria_id}", response_model=CategoriaResponse)
-def obter(
-    categoria_id: int,
-    db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_usuario),
-):
-    return _obter_categoria_ou_404(db, categoria_id, usuario)
+def obter(categoria_id: int, db: Session = Depends(get_db), escopo: Escopo = Depends(get_escopo)):
+    return _obter_categoria_ou_404(db, categoria_id, escopo)
 
 
 @router.put("/{categoria_id}", response_model=CategoriaResponse)
 def atualizar(
-    categoria_id: int,
-    dados: CategoriaUpdate,
-    db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_usuario),
+    categoria_id: int, dados: CategoriaUpdate, db: Session = Depends(get_db), escopo: Escopo = Depends(get_escopo)
 ):
-    categoria = _obter_categoria_ou_404(db, categoria_id, usuario)
-    if existe_categoria_com_nome(db, usuario.id, dados.nome, categoria.tipo) and dados.nome != categoria.nome:
+    categoria = _obter_categoria_ou_404(db, categoria_id, escopo)
+    if existe_categoria_com_nome(db, escopo, dados.nome, categoria.tipo, ignorar_id=categoria.id):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Categoria já cadastrada")
     return atualizar_categoria(db, categoria, dados)
 
 
 @router.delete("/{categoria_id}", status_code=status.HTTP_204_NO_CONTENT)
-def deletar(
-    categoria_id: int,
-    db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_usuario),
-):
-    categoria = _obter_categoria_ou_404(db, categoria_id, usuario)
+def deletar(categoria_id: int, db: Session = Depends(get_db), escopo: Escopo = Depends(get_escopo)):
+    categoria = _obter_categoria_ou_404(db, categoria_id, escopo)
     try:
         deletar_categoria(db, categoria)
     except IntegrityError:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Não é possível excluir uma categoria com transações vinculadas",
-        )
+            detail="Não é possível excluir uma categoria com transações ou contas fixas vinculadas",
+        ) from None

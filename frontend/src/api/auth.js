@@ -12,3 +12,7 @@ export function login(email, senha) {
 export function obterUsuarioAtual() {
   return api.get("/auth/me");
 }
+
+export function atualizarUsuario(dados) {
+  return api.put("/auth/me", dados);
+}

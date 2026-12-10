@@ -1,0 +1,26 @@
+pergunta;intencao;alvo;periodo
+quanto gastamos de transporte em setembro;gasto_total;Transporte;setembro de 2026
+total de gastos com netflix esse ano;gasto_total;netflix;2026
+quanto a gente desembolsou com farmacia mes passado;gasto_total;Farmácia;novembro de 2026
+onde a gente gastou mais em setembro;gastos_por_categoria;;setembro de 2026
+quero ver os gastos separados por categoria;gastos_por_categoria;;
+quais os 10 maiores gastos do ano;maiores_gastos;;2026
+alguma despesa maior que 800 esse mes;maiores_gastos;;dezembro de 2026
+quanto recebemos de salario em outubro;receita_total;;outubro de 2026
+quanto entrou pra mim semana passada;receita_total;;semana passada
+o que sobra pra mim esse mes;saldo_previsto;;dezembro de 2026
+vou terminar o mes no negativo;saldo_previsto;;
+quais contas vencem ate sexta;contas_a_pagar;;
+ainda tem conta pra pagar em novembro;contas_a_pagar;;novembro de 2026
+quanto falta pagar esse mes;contas_a_pagar;;dezembro de 2026
+quem deve pra quem na casa;divisao;;
+quanto eu devo pra gabriela de novembro;divisao;;novembro de 2026
+qual o valor da fatura desse mes;fatura;;dezembro de 2026
+quanto gastei no credito em outubro;fatura;;outubro de 2026
+o mercado ficou mais caro que em outubro;comparar_meses;Mercado;
+quais servicos eu assino;assinaturas;;
+to perto do limite de transporte;orcamento;Transporte;
+quanto juntamos de reserva;reserva;;
+como eu desfaco uma importacao errada;ajuda;;
+o app funciona offline;ajuda;;
+e ai;saudacao;;
