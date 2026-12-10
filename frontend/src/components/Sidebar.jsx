@@ -12,6 +12,7 @@ import {
   Sun,
   Tag,
   TrendingUp,
+  Workflow,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -38,6 +39,7 @@ const GRUPOS = [
       { para: "/renda", rotulo: "Nossa renda", icone: TrendingUp },
       { para: "/categorias", rotulo: "Categorias", icone: Tag },
       { para: "/contas", rotulo: "Contas da casa", icone: FileText },
+      { para: "/automacoes", rotulo: "Automações", icone: Workflow },
       { para: "/avisos", rotulo: "Avisos e agenda", icone: Bell },
     ],
   },

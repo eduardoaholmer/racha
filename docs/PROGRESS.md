@@ -1,6 +1,6 @@
 # Progresso
 
-**Próximo passo (retomada):** Frente 3 — Automações. Frentes 1, 2 e 4 concluídas e commitadas em `feat/financas-a-dois`.
+**Próximo passo (retomada):** Frente 5 — Assistente sem LLM. Frentes 1, 2, 3 e 4 concluídas e commitadas em `feat/financas-a-dois`.
 
 Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste ou navegador).
 
@@ -24,7 +24,7 @@ Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste o
 - [x] Detecção de assinaturas
 - [x] Métricas reais (tempo, acerto) e arquivos de exemplo — ver `docs/TESTING.md`
 - [x] Tela de importação + revisão + desfazer, verificada no Chrome (inclusive via share target)
-- [ ] Regras do usuário plugadas na cascata (Frente 3)
+- [x] Regras do usuário plugadas na cascata (Frente 3)
 
 ## Frente 4 — Notificações e agenda
 - [x] Web Push (VAPID) e inscrições por dispositivo
@@ -35,10 +35,12 @@ Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste o
 - [ ] Push real recebido no Chrome: depende de o usuário clicar em "Permitir" (permissão do navegador)
 
 ## Frente 3 — Automações
-- [ ] Motor de regras (condições/ações) e histórico de execuções
-- [ ] Sugestão de regras a partir das correções
-- [ ] Orçamentos por categoria com alertas
-- [ ] Fechamento mensal
+- [x] Motor de regras (condições/ações) e histórico de execuções
+- [x] Sugestão de regras a partir das correções
+- [x] Orçamentos por categoria com alertas
+- [x] Fechamento mensal (idempotente; move sobra para a reserva)
+- [x] Assinatura detectada → conta fixa
+- [x] Tela de automações verificada no Chrome (parcelas excluídas de sugestões/assinaturas após bug visto na tela)
 
 ## Frente 5 — Assistente
 - [ ] Normalização, intenções, entidades, períodos

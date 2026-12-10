@@ -48,3 +48,17 @@ describe("chave VAPID", () => {
     expect(Array.from(base64UrlParaBytes("AQID_-8"))).toEqual([1, 2, 3, 255, 239]);
   });
 });
+
+import { descreverRegra } from "../pages/AutomacoesPage";
+
+describe("descrição de regra", () => {
+  it("escreve a regra em português", () => {
+    const regra = {
+      condicoes: [{ campo: "estabelecimento", operador: "igual", valor: "uber" }, { campo: "valor", operador: "entre", valor: ["10", "50"] }],
+      acoes: [{ tipo: "definir_categoria", valor: 3 }, { tipo: "marcar_casa", valor: true }],
+    };
+    expect(descreverRegra(regra, [{ id: 3, nome: "Transporte" }])).toBe(
+      "Se estabelecimento é igual a “uber” e valor entre 10 e 50 → categoria Transporte, marcar como da casa",
+    );
+  });
+});

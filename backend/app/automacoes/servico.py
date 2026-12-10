@@ -99,7 +99,11 @@ def sugerir_regras(db: Session, escopo: Escopo) -> list[SugestaoRegra]:
     linhas = (
         db.query(Transacao.estabelecimento, Transacao.descricao, Transacao.valor, Transacao.tipo, Transacao.categoria_id, Categoria.nome)
         .join(Categoria, Categoria.id == Transacao.categoria_id)
-        .filter(filtro_visivel(Transacao, escopo), Transacao.pulada.is_(False), Transacao.recorrencia_id.is_(None), Transacao.estabelecimento.isnot(None))
+        .filter(
+            filtro_visivel(Transacao, escopo), Transacao.pulada.is_(False), Transacao.recorrencia_id.is_(None),
+            Transacao.estabelecimento.isnot(None),
+            Transacao.parcela_num.is_(None),  # 6 parcelas de um notebook são uma compra, não um padrão
+        )
         .all()
     )
     por_estab: dict[str, list] = defaultdict(list)
@@ -247,7 +251,8 @@ def assinatura_para_conta_fixa(db: Session, escopo: Escopo, estabelecimento: str
     hoje = date.today()
     transacoes = db.query(Transacao).filter(
         filtro_visivel(Transacao, escopo), Transacao.estabelecimento == estabelecimento, Transacao.tipo == TipoTransacao.DESPESA,
-        Transacao.pulada.is_(False), Transacao.recorrencia_id.is_(None), Transacao.data >= hoje - timedelta(days=400),
+        Transacao.pulada.is_(False), Transacao.recorrencia_id.is_(None), Transacao.parcela_num.is_(None),
+        Transacao.data >= hoje - timedelta(days=400),
     ).all()
     detectadas = detectar_assinaturas([Ocorrencia(t.estabelecimento, t.descricao, t.data, t.valor) for t in transacoes], hoje)
     if not detectadas:

@@ -168,3 +168,14 @@ def test_assinatura_vira_conta_fixa(client, db):
     [rec] = client.get("/recorrencias", headers=a["headers"]).json()
     assert (rec["descricao"], rec["valor_previsto"], rec["categoria"]["id"]) == ("NETFLIX.COM", "55.90", streaming)
     assert db.query(ExecucaoAutomacao).filter_by(tipo="assinatura").count() == 1
+
+
+def test_parcelas_nao_viram_sugestao_nem_assinatura(client):
+    a = novo_usuario(client, "Ana", "ana7@au.dev")
+    compras = nova_categoria(client, a, "Compras")
+    cartao = client.post("/cartoes", json={"nome": "Cartão", "limite": "9000.00", "dia_fechamento": 28, "dia_vencimento": 5}, headers=a["headers"]).json()
+    hoje = date.today()
+    inicio = date(hoje.year - 1 if hoje.month <= 6 else hoje.year, (hoje.month - 6 - 1) % 12 + 1, 10)
+    nova_transacao(client, a, compras, descricao="Notebook Loja", valor="5400.00", data=inicio.isoformat(), cartao_id=cartao["id"], parcelas=6)
+    assert client.get("/regras/sugestoes", headers=a["headers"]).json() == []
+    assert client.get("/assinaturas", headers=a["headers"]).json()["ativas"] == 0

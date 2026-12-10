@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AutomacoesPage } from "./pages/AutomacoesPage";
 import { CartoesPage } from "./pages/CartoesPage";
 import { CategoriasPage } from "./pages/CategoriasPage";
 import { ContasDaCasaPage } from "./pages/ContasDaCasaPage";
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/contas-do-mes" element={<ContasDoMesPage />} />
           <Route path="/importar" element={<ImportarPage />} />
           <Route path="/avisos" element={<NotificacoesPage />} />
+          <Route path="/automacoes" element={<AutomacoesPage />} />
           <Route path="/convite/:codigo" element={<ConvitePage />} />
         </Route>
       </Route>

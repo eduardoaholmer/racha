@@ -16,6 +16,7 @@ import {
   Sun,
   Tag,
   TrendingUp,
+  Workflow,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router-dom";
@@ -34,6 +35,7 @@ export const PAGINAS_EXTRAS = [
   { para: "/renda", rotulo: "Nossa renda", icone: TrendingUp },
   { para: "/categorias", rotulo: "Categorias", icone: Tag },
   { para: "/contas", rotulo: "Contas fixas", icone: FileText },
+  { para: "/automacoes", rotulo: "Automações", icone: Workflow },
   { para: "/avisos", rotulo: "Avisos e agenda", icone: Bell },
 ];
 

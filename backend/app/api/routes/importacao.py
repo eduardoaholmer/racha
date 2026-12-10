@@ -138,6 +138,7 @@ def assinaturas(db: Session = Depends(get_db), escopo: Escopo = Depends(get_esco
         .filter(
             filtro_visivel(Transacao, escopo), Transacao.tipo == TipoTransacao.DESPESA, Transacao.pulada.is_(False),
             Transacao.recorrencia_id.is_(None),  # contas fixas cadastradas já são conhecidas
+            Transacao.parcela_num.is_(None),  # parcelas mensais de valor igual não são assinatura
             Transacao.estabelecimento.isnot(None), Transacao.data >= hoje - timedelta(days=400), Transacao.data <= hoje,
         )
         .all()
