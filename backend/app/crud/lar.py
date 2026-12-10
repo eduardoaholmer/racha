@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -38,7 +38,7 @@ def criar_convite(db: Session, lar: Lar, usuario_id: int) -> Convite:
         lar_id=lar.id,
         codigo=_gerar_codigo(),
         criado_por=usuario_id,
-        expira_em=datetime.now(timezone.utc) + VALIDADE_CONVITE,
+        expira_em=datetime.now(UTC) + VALIDADE_CONVITE,
     )
     db.add(convite)
     db.commit()
@@ -53,7 +53,7 @@ def get_convite(db: Session, codigo: str) -> Convite | None:
 def motivo_invalido(db: Session, convite: Convite, usuario_id: int) -> str | None:
     if convite.usado_em is not None:
         return "Este convite já foi usado"
-    if convite.expira_em <= datetime.now(timezone.utc):
+    if convite.expira_em <= datetime.now(UTC):
         return "Este convite expirou. Peça um novo"
     if lar_id_de(db, usuario_id) is not None:
         return "Você já faz parte de uma casa"
@@ -66,7 +66,7 @@ def aceitar_convite(db: Session, convite: Convite, usuario_id: int) -> Lar:
     lar = convite.lar
     cor = COR_SEGUNDO_MEMBRO if lar.membros else COR_PRIMEIRO_MEMBRO
     db.add(LarMembro(lar_id=lar.id, usuario_id=usuario_id, cor=cor))
-    convite.usado_em = datetime.now(timezone.utc)
+    convite.usado_em = datetime.now(UTC)
     convite.usado_por = usuario_id
     db.commit()
     db.refresh(lar)

@@ -8,11 +8,10 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.deps import competencia_obrigatoria, get_current_usuario, get_db, get_escopo
-from app.crud.carregar import Lancamento, da_casa, lancamentos, pessoais_de, renda_do_mes, visiveis
+from app.crud.carregar import Lancamento, lancamentos, pessoais_de, renda_do_mes, visiveis
 from app.crud.escopo import Escopo
-from app.crud.fatura import fatura_do_mes
+from app.crud.painel import despesas_da_casa, divisao_do_mes, itens_a_pagar, rendas_do_mes
 from app.models.acerto import Acerto
-from app.models.cartao import Cartao
 from app.models.categoria import Categoria
 from app.models.enums import PapelCategoria, TipoTransacao
 from app.models.lar import Lar
@@ -37,7 +36,7 @@ from app.schemas.painel import (
 from app.schemas.transacao import status_da_conta
 from app.services.datas import competencia_de, somar_meses
 from app.services.dinheiro import ZERO, centavos, percentual
-from app.services.divisao import AcertoFeito, ItemCasa, ResultadoDivisao, calcular_divisao, fracao_de
+from app.services.divisao import ResultadoDivisao, fracao_de
 from app.services.moradia import REFERENCIA, calcular_moradia
 from app.services.previsao import calcular_saldo_previsto
 from app.services.recorrencias import gerar_meses
@@ -49,34 +48,6 @@ DESPESA = Transacao.tipo == TipoTransacao.DESPESA
 
 
 # ---------- Contas a pagar ----------
-
-def _eu_pago(lanc: Lancamento, escopo: Escopo) -> bool:
-    return lanc.usuario_id == escopo.usuario_id if not lanc.da_casa else lanc.pago_por == escopo.usuario_id
-
-
-def itens_a_pagar(db: Session, escopo: Escopo, comp: date, hoje: date) -> list[ItemConta]:
-    """Contas que eu pago: pessoais com vencimento, da casa com pago_por = eu, e faturas dos meus cartões."""
-    condicao = DESPESA & Transacao.vencimento.isnot(None) & Transacao.cartao_id.is_(None)
-    condicao &= pessoais_de(escopo.usuario_id) | da_casa(escopo)
-    itens = [
-        ItemConta(
-            tipo="transacao", id=l.id, cartao_id=None, descricao=l.descricao, valor=l.valor, vencimento=l.vencimento,
-            status=status_da_conta(l.pago_em, l.vencimento, hoje), da_casa=l.da_casa,
-        )
-        for l in lancamentos(db, condicao, [comp])
-        if _eu_pago(l, escopo)
-    ]
-    for cartao in db.query(Cartao).filter(Cartao.usuario_id == escopo.usuario_id).order_by(Cartao.id):
-        fatura = fatura_do_mes(db, cartao, comp, hoje)
-        if fatura.valor == ZERO:
-            continue
-        situacao = "pago" if fatura.status == "paga" else status_da_conta(None, fatura.vencimento, hoje)
-        itens.append(ItemConta(
-            tipo="fatura", id=cartao.id, cartao_id=cartao.id, descricao=f"Fatura {cartao.nome}", valor=fatura.valor,
-            vencimento=fatura.vencimento, status=situacao, da_casa=cartao.lar_id is not None,
-        ))
-    return sorted(itens, key=lambda i: (i.vencimento, -i.valor))
-
 
 @router.get("/contas-a-pagar", response_model=ContasAPagar)
 def contas_a_pagar(
@@ -116,30 +87,6 @@ def alertas(db: Session = Depends(get_db), escopo: Escopo = Depends(get_escopo))
 
 # ---------- Divisão da casa ----------
 
-def _despesas_da_casa(db: Session, escopo: Escopo, comp: date) -> list[Lancamento]:
-    if escopo.lar_id is None:
-        return []
-    return lancamentos(db, da_casa(escopo) & DESPESA, [comp])
-
-
-def _rendas(db: Session, escopo: Escopo, comp: date) -> dict[int, Decimal]:
-    return {m: renda_do_mes(db, m, comp) for m in escopo.membros}
-
-
-def _divisao(db: Session, escopo: Escopo, comp: date) -> tuple[ResultadoDivisao, list[Lancamento], Lar]:
-    lar = db.get(Lar, escopo.lar_id)
-    itens = _despesas_da_casa(db, escopo, comp)
-    acertos = [
-        AcertoFeito(a.de_usuario, a.para_usuario, a.valor)
-        for a in db.query(Acerto).filter(Acerto.lar_id == escopo.lar_id, Acerto.competencia == comp)
-    ]
-    resultado = calcular_divisao(
-        [ItemCasa(l.id, l.descricao, l.valor, l.pago_por) for l in itens],
-        list(escopo.membros), lar.regra_divisao, _rendas(db, escopo, comp), acertos,
-    )
-    return resultado, itens, lar
-
-
 def _exigir_lar(escopo: Escopo) -> None:
     if escopo.lar_id is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Você ainda não faz parte de uma casa")
@@ -174,7 +121,7 @@ def divisao(
 ):
     _exigir_lar(escopo)
     gerar_meses(db, escopo, [competencia])
-    return _resposta_divisao(*_divisao(db, escopo, competencia), escopo)
+    return _resposta_divisao(*divisao_do_mes(db, escopo, competencia), escopo)
 
 
 @router.post("/acertos", response_model=Divisao)
@@ -185,12 +132,12 @@ def registrar_acerto(
 ):
     _exigir_lar(escopo)
     gerar_meses(db, escopo, [competencia])
-    resultado, _, _ = _divisao(db, escopo, competencia)
+    resultado, _, _ = divisao_do_mes(db, escopo, competencia)
     if resultado.pendente:
         de, para, valor = resultado.pendente
         db.add(Acerto(lar_id=escopo.lar_id, competencia=competencia, de_usuario=de, para_usuario=para, valor=valor))
         db.commit()
-    return _resposta_divisao(*_divisao(db, escopo, competencia), escopo)
+    return _resposta_divisao(*divisao_do_mes(db, escopo, competencia), escopo)
 
 
 # ---------- Saldo previsto ----------
@@ -198,7 +145,7 @@ def registrar_acerto(
 def _minha_parte_da_casa(db: Session, escopo: Escopo, comp: date) -> Decimal:
     if escopo.lar_id is None:
         return ZERO
-    resultado, _, _ = _divisao(db, escopo, comp)
+    resultado, _, _ = divisao_do_mes(db, escopo, comp)
     return resultado.parte_justa[escopo.usuario_id]
 
 
@@ -233,12 +180,12 @@ def moradia(
     escopo: Escopo = Depends(get_escopo),
 ):
     gerar_meses(db, escopo, [competencia])
-    da_casa_itens = [l for l in _despesas_da_casa(db, escopo, competencia) if l.papel == PapelCategoria.MORADIA]
+    da_casa_itens = [l for l in despesas_da_casa(db, escopo, competencia) if l.papel == PapelCategoria.MORADIA]
     minhas = [
         l for l in lancamentos(db, pessoais_de(escopo.usuario_id) & DESPESA, [competencia])
         if l.papel == PapelCategoria.MORADIA
     ]
-    rendas = _rendas(db, escopo, competencia)
+    rendas = rendas_do_mes(db, escopo, competencia)
     if base == "casal":
         renda = sum(rendas.values(), ZERO)
         itens = [(l.descricao, l.icone, l.valor) for l in da_casa_itens + minhas]

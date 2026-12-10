@@ -69,7 +69,7 @@ def ler_valor(texto: str) -> Decimal:
     try:
         valor = Decimal(t)
     except InvalidOperation:
-        raise ValueError(f"valor ilegível: {texto!r}")
+        raise ValueError(f"valor ilegível: {texto!r}") from None
     if not valor.is_finite():
         raise ValueError(f"valor ilegível: {texto!r}")
     return -valor if negativo else valor

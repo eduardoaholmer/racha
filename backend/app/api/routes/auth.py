@@ -4,10 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_usuario, get_db
 from app.core.security import criar_access_token, verificar_senha
+from app.crud.escopo import lar_id_de
 from app.crud.usuario import criar_usuario, get_usuario_by_email
 from app.models.usuario import Usuario
 from app.schemas.token import Token
-from app.crud.escopo import lar_id_de
 from app.schemas.usuario import MeResponse, UsuarioCreate, UsuarioResponse, UsuarioUpdate
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])

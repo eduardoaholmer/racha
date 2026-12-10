@@ -33,7 +33,7 @@ _ESPACOS_RE = re.compile(r"\s+")
 _VAZIAS = {
     "de", "da", "do", "das", "dos", "e", "em", "para", "com", "sa", "s", "a", "ltda", "me", "eireli",
     "br", "bra", "brasil", "sao", "paulo", "rio", "rj", "sp", "mg", "bh", "poa", "comercio", "servicos",
-    "lj", "loja", "filial", "com", "www", "online",
+    "lj", "loja", "filial", "www", "online",
 }
 
 

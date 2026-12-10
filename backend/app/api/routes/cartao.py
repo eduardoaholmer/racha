@@ -84,7 +84,7 @@ def deletar(cartao_id: int, db: Session = Depends(get_db), escopo: Escopo = Depe
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="O cartão tem compras lançadas e não pode ser excluído")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="O cartão tem compras lançadas e não pode ser excluído") from None
 
 
 def _cartao_e_mes(db: Session, cartao_id: int, mes: str, escopo: Escopo) -> tuple[Cartao, date]:
@@ -94,7 +94,7 @@ def _cartao_e_mes(db: Session, cartao_id: int, mes: str, escopo: Escopo) -> tupl
     try:
         return cartao, parse_mes(mes)
     except ValueError as erro:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(erro))
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(erro)) from erro
 
 
 @faturas_router.get("/{cartao_id}/{mes}", response_model=list[TransacaoResponse])

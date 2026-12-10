@@ -9,13 +9,13 @@ from app.crud.categoria import get_categoria
 from app.crud.escopo import Escopo, filtro_visivel
 from app.importacao.assinaturas import Ocorrencia, detectar_assinaturas
 from app.importacao.parsers import LIMITE_BYTES, ArquivoInvalido
-from app.importacao.pipeline import ErroImportacao, confirmar_item, desfazer, descartar_item, importar
+from app.importacao.pipeline import ErroImportacao, confirmar_item, descartar_item, desfazer, importar
 from app.models.enums import TipoTransacao
 from app.models.importacao import Importacao, ImportacaoItem
 from app.models.transacao import Transacao
 from app.schemas.importacao import (
-    Assinaturas,
     AssinaturaResponse,
+    Assinaturas,
     ConfirmarItem,
     ImportacaoDetalhe,
     ImportacaoItemResponse,
@@ -73,7 +73,7 @@ async def enviar(
         lote, ja_existia = importar(db, escopo, nome, conteudo, cartao)
     except (ArquivoInvalido, ErroImportacao) as e:
         db.rollback()
-        raise _erro(str(e))
+        raise _erro(str(e)) from e
     resposta = ImportacaoResumo.model_validate(lote)
     resposta.ja_existia = ja_existia
     return resposta

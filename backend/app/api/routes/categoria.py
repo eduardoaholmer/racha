@@ -37,7 +37,7 @@ def criar(dados: CategoriaCreate, db: Session = Depends(get_db), escopo: Escopo 
         return criar_categoria(db, escopo, dados)
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Categoria já cadastrada")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Categoria já cadastrada") from None
 
 
 @router.get("/", response_model=list[CategoriaResponse])
@@ -70,4 +70,4 @@ def deletar(categoria_id: int, db: Session = Depends(get_db), escopo: Escopo = D
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Não é possível excluir uma categoria com transações ou contas fixas vinculadas",
-        )
+        ) from None

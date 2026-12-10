@@ -2,7 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_usuario, get_db
-from app.crud.lar import aceitar_convite, criar_convite, get_convite, get_lar_do_usuario, motivo_invalido, obter_ou_criar_lar
+from app.crud.lar import (
+    aceitar_convite,
+    criar_convite,
+    get_convite,
+    get_lar_do_usuario,
+    motivo_invalido,
+    obter_ou_criar_lar,
+)
 from app.models.lar import Lar
 from app.models.usuario import Usuario
 from app.schemas.lar import ConviteInfo, ConviteResponse, LarResponse, LarUpdate, MembroResponse, MembroUpdate

@@ -29,7 +29,13 @@ from app.importacao.conciliacao import (
     RendaEsperada,
     conciliar,
 )
-from app.importacao.normalizacao import chave_estabelecimento, detectar_parcela, hash_dedup, normalizar_descricao, sem_acento
+from app.importacao.normalizacao import (
+    chave_estabelecimento,
+    detectar_parcela,
+    hash_dedup,
+    normalizar_descricao,
+    sem_acento,
+)
 from app.importacao.parsers import LinhaBruta, ResultadoLeitura, ler_extrato
 from app.models.acerto import Acerto
 from app.models.cartao import Cartao, FaturaPaga

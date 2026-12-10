@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
@@ -15,7 +15,7 @@ def verificar_senha(senha: str, senha_hash: str) -> bool:
 
 
 def criar_access_token(usuario_id: int) -> str:
-    expira_em = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
+    expira_em = datetime.now(UTC) + timedelta(minutes=settings.access_token_expire_minutes)
     payload = {"sub": str(usuario_id), "exp": expira_em}
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 

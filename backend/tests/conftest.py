@@ -13,10 +13,10 @@ os.environ["DATABASE_URL"] = TEST_URL
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app import models as _models  # noqa: E402,F401
 from app.api.deps import get_db  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.main import app as fastapi_app  # noqa: E402
-from app import models as _models  # noqa: E402,F401
 
 
 def _garantir_banco_de_teste() -> None:

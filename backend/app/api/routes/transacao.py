@@ -18,8 +18,8 @@ from app.crud.transacao import (
     marcar_pagamento,
 )
 from app.models.enums import TipoTransacao
-from app.services.recorrencias import gerar_mes
 from app.schemas.transacao import TransacaoCreate, TransacaoResponse, TransacaoUpdate
+from app.services.recorrencias import gerar_mes
 
 router = APIRouter(prefix="/transacoes", tags=["Transações"])
 

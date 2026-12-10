@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.models import Convite
 from tests.conftest import novo_usuario
@@ -51,7 +51,7 @@ def test_convite_usado_expirado_e_lar_cheio(client, db):
     e = novo_usuario(client, "Edu", "edu2@l.dev")
     velho = _convite(client, d)
     db.query(Convite).filter(Convite.codigo == velho).update(
-        {"expira_em": datetime.now(timezone.utc) - timedelta(minutes=1)}
+        {"expira_em": datetime.now(UTC) - timedelta(minutes=1)}
     )
     r = client.post(f"/lar/convites/{velho}/aceitar", headers=e["headers"])
     assert r.status_code == 400 and "expirou" in r.json()["detail"]

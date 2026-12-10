@@ -44,7 +44,7 @@ def detectar_assinaturas(ocorrencias: list[Ocorrencia], hoje: date) -> list[Assi
         serie = sorted(por_mes.values(), key=lambda x: x.data)
         if len(serie) < MIN_MESES:
             continue
-        intervalos = [(b.data - a.data).days for a, b in zip(serie, serie[1:])]
+        intervalos = [(b.data - a.data).days for a, b in zip(serie, serie[1:], strict=False)]
         valores = [float(o.valor) for o in serie]
         media = mean(valores)
         if not INTERVALO_MIN <= mean(intervalos) <= INTERVALO_MAX or media == 0:

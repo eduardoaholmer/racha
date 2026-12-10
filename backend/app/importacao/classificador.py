@@ -42,7 +42,7 @@ def caracteristicas(descricao: str, estabelecimento: str) -> list[str]:
     """
     ts = tokens(descricao)
     prefixos = [f"~{t[:4]}" for t in ts if len(t) >= 5]
-    return ts + [f"{a}_{b}" for a, b in zip(ts, ts[1:])] + prefixos + [f"@{estabelecimento}"]
+    return ts + [f"{a}_{b}" for a, b in zip(ts, ts[1:], strict=False)] + prefixos + [f"@{estabelecimento}"]
 
 
 class NaiveBayes:

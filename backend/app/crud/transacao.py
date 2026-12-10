@@ -4,13 +4,13 @@ from datetime import date
 from sqlalchemy.orm import Session, joinedload
 
 from app.crud.escopo import Escopo, filtro_visivel
+from app.importacao.normalizacao import chave_estabelecimento, normalizar_descricao
 from app.models.cartao import Cartao
 from app.models.categoria import Categoria
 from app.models.enums import TipoTransacao
 from app.models.transacao import Transacao
 from app.schemas.transacao import TransacaoCreate, TransacaoUpdate
 from app.services.datas import competencia_da_compra, competencia_de, dia_no_mes, somar_meses
-from app.importacao.normalizacao import chave_estabelecimento, normalizar_descricao
 from app.services.dinheiro import dividir_em_parcelas
 
 
