@@ -1,0 +1,32 @@
+pergunta;intencao;alvo;periodo
+quanto foi de uber em outubro;gasto_total;uber;outubro de 2026
+gasto total da semana;gasto_total;;esta semana
+quanto a casa gastou de moradia esse mes;gasto_total;Moradia;dezembro de 2026
+quanto saiu de lazer nos ultimos 30 dias;gasto_total;Lazer;últimos 30 dias
+qual categoria levou mais dinheiro em outubro;gastos_por_categoria;;outubro de 2026
+como se dividiram nossos gastos esse mes;gastos_por_categoria;;dezembro de 2026
+as 5 maiores compras do mes passado;maiores_gastos;;novembro de 2026
+teve alguma compra acima de 2000;maiores_gastos;;
+quanto caiu de dinheiro na conta esse mes;receita_total;;dezembro de 2026
+minha renda de outubro;receita_total;;outubro de 2026
+vai dar pra fechar o mes no azul;saldo_previsto;;
+quanto sobra de salario em novembro;saldo_previsto;;novembro de 2026
+tem boleto pra hoje;contas_a_pagar;;hoje
+quais contas estao pendentes;contas_a_pagar;;
+o que vence semana que vem;contas_a_pagar;;próxima semana
+quanto eu tenho que devolver pra gabriela;divisao;;
+quem ta pagando mais da casa;divisao;;
+acerto do mes passado;divisao;;novembro de 2026
+fatura de novembro do cartao;fatura;;novembro de 2026
+quanto ta o limite do cartao;fatura;;
+gastei mais com delivery que mes passado?;comparar_meses;Delivery;
+como foi dezembro comparado com novembro;comparar_meses;;dezembro de 2026
+que assinaturas eu pago todo mes;assinaturas;;
+servicos recorrentes que a gente assina;assinaturas;;
+estourei o limite de mercado?;orcamento;Mercado;
+quanto falta pro teto de lazer;orcamento;Lazer;
+quanto tem guardado na poupanca;reserva;;
+como funciona a importacao de extrato;ajuda;;
+como faco pra receber os avisos de vencimento;ajuda;;
+posso desfazer uma importacao;ajuda;;
+boa tarde;saudacao;;
