@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  MessageCircleQuestion,
   Moon,
   Plus,
   Sun,
@@ -28,6 +29,7 @@ import { LancamentoRapido } from "./LancamentoRapido";
 import { Modal } from "./ui/Controles";
 
 export const PAGINAS_EXTRAS = [
+  { para: "/pergunte", rotulo: "Pergunte ao Racha", icone: MessageCircleQuestion },
   { para: "/importar", rotulo: "Importar extrato", icone: FileUp },
   { para: "/cartoes", rotulo: "Cartões", icone: CreditCard },
   { para: "/casa", rotulo: "Nossa casa", icone: House },

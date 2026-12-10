@@ -126,8 +126,8 @@ def decidir(pergunta: str, ents: Entidades, cls: Classificacao) -> Decisao:
 def _descrever(intencao: str, ents: Entidades) -> str:
     partes = [ROTULOS.get(intencao, intencao)]
     if ents.alvo:
-        partes.append(f"{'categoria' if ents.alvo.tipo == 'categoria' else 'estabelecimento'} {ents.alvo.nome}")
-    if ents.pessoa:
+        partes.append(f"{ {'categoria': 'categoria', 'papel': 'tudo marcado como', 'estabelecimento': 'estabelecimento'}[ents.alvo.tipo]} {ents.alvo.nome}")
+    if ents.pessoa and intencao not in ("divisao", "saldo_previsto"):
         partes.append({"eu": "só o que você pagou", "parceiro": "o que a outra pessoa pagou", "casa": "só a casa"}[ents.pessoa])
     if intencao not in ("assinaturas", "reserva"):
         partes.append(ents.periodo.rotulo + ("" if ents.periodo.explicito else " (assumi o mês atual)"))

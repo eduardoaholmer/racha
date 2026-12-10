@@ -41,7 +41,7 @@ class Periodo:
 
 @dataclass(frozen=True)
 class Alvo:
-    tipo: str  # categoria | estabelecimento
+    tipo: str  # categoria | estabelecimento | papel
     id: int | None
     nome: str
 
@@ -176,6 +176,9 @@ def extrair_alvo(texto: str, catalogo: Catalogo) -> Alvo | None:
                 melhor = (pontos, Alvo("categoria", cid, nome))
     if melhor:
         return melhor[1]
+    if conjunto & {"moradia", "morar", "habitacao"}:
+        # Sem categoria chamada "Moradia": vale o papel MORADIA (aluguel, condomínio, luz…).
+        return Alvo("papel", None, "moradia")
     for estab in catalogo.estabelecimentos:
         partes = estab.split()
         if partes and all(p in conjunto for p in partes):

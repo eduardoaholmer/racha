@@ -8,6 +8,7 @@ import {
   House,
   LayoutGrid,
   LogOut,
+  MessageCircleQuestion,
   Moon,
   Sun,
   Tag,
@@ -26,6 +27,7 @@ const GRUPOS = [
     titulo: "Menu",
     itens: [
       { para: "/", rotulo: "Visão geral", icone: LayoutGrid, exato: true },
+      { para: "/pergunte", rotulo: "Pergunte", icone: MessageCircleQuestion },
       { para: "/transacoes", rotulo: "Transações", icone: ArrowLeftRight },
       { para: "/importar", rotulo: "Importar extrato", icone: FileUp },
       { para: "/cartoes", rotulo: "Cartões", icone: CreditCard },

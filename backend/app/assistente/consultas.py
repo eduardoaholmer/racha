@@ -61,6 +61,8 @@ def _base(db: Session, quem: Quem, ents: Entidades, tipo: TipoTransacao):
     q = q.filter(Transacao.competencia.in_(p.competencias)) if usar_competencia else q.filter(Transacao.data.between(p.inicio, p.fim))
     if ents.alvo and ents.alvo.tipo == "categoria":
         q = q.filter(Transacao.categoria_id == ents.alvo.id)
+    elif ents.alvo and ents.alvo.tipo == "papel":
+        q = q.join(Categoria, Categoria.id == Transacao.categoria_id).filter(Categoria.papel == PapelCategoria.MORADIA)
     elif ents.alvo:
         q = q.filter(Transacao.estabelecimento == ents.alvo.nome)
     if ents.pessoa == "eu":

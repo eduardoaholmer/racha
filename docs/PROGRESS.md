@@ -1,6 +1,6 @@
 # Progresso
 
-**Próximo passo (retomada):** Frente 5 — Assistente sem LLM. Frentes 1, 2, 3 e 4 concluídas e commitadas em `feat/financas-a-dois`.
+**Próximo passo (retomada):** Frente 6 — Engenharia e portfólio. Frentes 1 a 5 concluídas e commitadas em `feat/financas-a-dois`.
 
 Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste ou navegador).
 
@@ -43,10 +43,11 @@ Atualize a cada commit relevante. `[x]` = implementado **e** verificado (teste o
 - [x] Tela de automações verificada no Chrome (parcelas excluídas de sugestões/assinaturas após bug visto na tela)
 
 ## Frente 5 — Assistente
-- [ ] Normalização, intenções, entidades, períodos
-- [ ] Consultas estruturadas + base de ajuda
-- [ ] Confiança, ambiguidade, fallback
-- [ ] Conjunto de avaliação com precisão medida
+- [x] Normalização, intenções, entidades, períodos
+- [x] Consultas estruturadas + base de ajuda
+- [x] Confiança, ambiguidade, fallback
+- [x] Conjunto de avaliação com precisão medida (3 bases: dev/reservada/cega; ver TESTING.md)
+- [x] Chat no app com "Entendi:", continuação e sugestões, verificado no Chrome
 
 ## Frente 6 — Engenharia e portfólio
 - [ ] CI (GitHub Actions): lint, tipos, testes, build, auditoria de dependências

@@ -42,6 +42,8 @@ def test_alvo_com_erro_de_digitacao_plural_e_estabelecimento():
     assert extrair_alvo("quanto pus na reserva da casa", CAT).nome == "Reserva da casa"  # nome composto vence
     assert extrair_alvo("abasteci no posto shell", CAT).nome == "posto shell"
     assert extrair_alvo("quanto gastei", CAT) is None
+    papel = extrair_alvo("quanto gastamos com moradia", CAT)  # não há categoria "Moradia" no catálogo
+    assert (papel.tipo, papel.nome) == ("papel", "moradia")
     assert levenshtein("mercdo", "mercado") == 1 and levenshtein("abc", "xyzw", 1) > 1
 
 

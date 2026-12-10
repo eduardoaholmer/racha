@@ -45,9 +45,20 @@ Pipeline completo (parse → conciliação → categorização → gravação) n
 
 O "antes" crescia por linha (3,6 → 7,6 ms). As causas, encontradas com cProfile, e as correções estão no ADR 0004.
 
+### Assistente — `python -m scripts.avaliar_assistente`
+Perguntas escritas à mão, diferentes das frases de treino (gíria, abreviação, erro de digitação), avaliadas pelo **mesmo caminho de decisão do endpoint** (`decidir`):
+
+| Base | Uso | Intenção | Categoria/estab. | Período |
+|---|---|---|---|---|
+| Desenvolvimento (88) | análise de erros | 92,0% | 100% | 100% |
+| Reservada (31) | escrita antes da 1ª rodada | 93,5% | 100% | 100% |
+| Cega (25) | escrita antes da 2ª rodada | **84,0% medida cega** → 88,0% após correção na busca de artigos | 100% | 92,9% |
+
+Histórico e limitações no ADR 0007. `tests/test_assistente.py` tem um piso de acurácia (≥ 88% desenvolvimento, ≥ 80% cega) para pegar regressões.
+
 ### Testes automatizados
-- Backend: **84 testes** (em 2026-12-10), cerca de 30 s com Postgres real.
-- Frontend: **11 testes**.
+- Backend: **134 testes** (em 2026-12-11), cerca de 45 s com Postgres real.
+- Frontend: **13 testes**.
 
 ## Verificações no navegador (Chrome, dados fictícios)
 
