@@ -17,6 +17,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { useSair } from "../lib/useSair";
 import { useAuth } from "../context/AuthContext";
 import { useMes } from "../context/MesContext";
 import { useTema } from "../context/TemaContext";
@@ -50,7 +51,8 @@ const GRUPOS = [
 ];
 
 export function Sidebar() {
-  const { usuario, eu, parceiro, logout } = useAuth();
+  const { usuario, eu, parceiro } = useAuth();
+  const sair = useSair();
   const { mes } = useMes();
   const { tema, escolher } = useTema();
 
@@ -106,7 +108,7 @@ export function Sidebar() {
               </span>
             )}
           </div>
-          <button type="button" className="btn btn-icone btn-fantasma" aria-label="Sair" onClick={logout}>
+          <button type="button" className="btn btn-icone btn-fantasma" aria-label="Sair" onClick={sair}>
             <LogOut size={18} aria-hidden="true" />
           </button>
         </div>

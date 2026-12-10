@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useSair } from "../lib/useSair";
 import { useMes } from "../context/MesContext";
 import { useTema } from "../context/TemaContext";
 import { aoMudarInstalacao, instalar, podeInstalar } from "../lib/pwa";
@@ -46,7 +46,7 @@ export const PAGINAS_EXTRAS = [
 function MenuMais({ aoFechar }) {
   const { mes } = useMes();
   const { tema, escolher } = useTema();
-  const { logout } = useAuth();
+  const sair = useSair();
   const [instalavel, setInstalavel] = useState(podeInstalar());
   useEffect(() => aoMudarInstalacao(setInstalavel), []);
 
@@ -67,7 +67,7 @@ function MenuMais({ aoFechar }) {
             <Download size={20} aria-hidden="true" /> Instalar o app
           </button>
         )}
-        <button type="button" onClick={logout}>
+        <button type="button" onClick={sair}>
           <LogOut size={20} aria-hidden="true" /> Sair
         </button>
       </nav>
