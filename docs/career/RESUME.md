@@ -14,7 +14,7 @@ Textos prontos para adaptar. Regra de ouro: só use uma frase se conseguir defen
 | Assistente sem LLM, 84% de acurácia de intenção em base cega | Medido | ADR 0007 |
 | PWA offline com fila idempotente | Implementado e verificado no navegador | ADR 0002 |
 | Web Push (VAPID, aes128gcm) | Protocolo testado; **não** testado de ponta a ponta num aparelho | `tests/test_notificacoes.py` |
-| CI no GitHub Actions | Implementado e verde no GitHub | [execução do PR #5](https://github.com/eduardoaholmer/sistema-de-controle-financeiro/actions/runs/48456961950) |
+| CI no GitHub Actions | Implementado e verde no GitHub | [execução do PR #5](https://github.com/eduardoaholmer/racha/actions/runs/48456961950) |
 | Lighthouse: performance 97 no login (era 64), acessibilidade 100 | Medido localmente | `docs/metricas/` |
 | Deploy em produção, usuários, uptime | **Não existe**: não cite | — |
 | Row-Level Security, cookie HttpOnly + CSRF, Playwright, Redis | **A estudar** (próximos passos) | `SECURITY.md` |

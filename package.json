@@ -1,5 +1,5 @@
 {
-  "name": "sistema-de-controle-financeiro",
+  "name": "racha",
   "version": "1.0.0",
   "description": "Aplicação full stack para controle de receitas e despesas pessoais, com dashboard e gráficos.",
   "main": "index.js",
