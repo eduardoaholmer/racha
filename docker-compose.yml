@@ -1,3 +1,21 @@
+# Desenvolvimento: docker compose up -d --build
+# O serviço `migrate` aplica as migrações (e cria a demo, se DEMO_SEED=true) antes de a API e o worker subirem.
+# Portas só no loopback: nada fica exposto na rede local. Produção: docker-compose.prod.yml.
+
+x-backend: &backend
+  image: racha-backend:dev
+  build: ./backend
+  volumes:
+    - ./backend:/app
+  environment: &backend-env
+    DATABASE_URL: postgresql://${POSTGRES_USER:?Defina POSTGRES_USER no .env}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}@db:5432/${POSTGRES_DB:?Defina POSTGRES_DB no .env}
+    SECRET_KEY: ${SECRET_KEY:?Gere SECRET_KEY no .env (veja o README)}
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    URL_PUBLICA: ${URL_PUBLICA:-http://localhost:5173}
+    VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+    VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:contato@exemplo.invalid}
+
 services:
   db:
     image: postgres:16-alpine
@@ -7,62 +25,61 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 5s
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
       timeout: 5s
-      retries: 5
+      retries: 15
+
+  migrate:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      DEMO_SEED: ${DEMO_SEED:-true}
+    command: ["sh", "-ec", 'alembic upgrade head && if [ "$$DEMO_SEED" = "true" ]; then python -m scripts.seed_demo --se-vazio; fi']
+    depends_on:
+      db:
+        condition: service_healthy
 
   backend:
-    build: ./backend
+    <<: *backend
     restart: unless-stopped
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      SECRET_KEY: ${SECRET_KEY}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
-      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
-      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
-      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:contato@exemplo.invalid}
-    volumes:
-      - ./backend:/app
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/pronto', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
 
-  # Lembretes: planeja e despacha notificações a cada minuto (python -m app.worker).
+  # Lembretes: planeja e despacha notificações a cada minuto.
   worker:
-    build: ./backend
+    <<: *backend
     restart: unless-stopped
     command: python -m app.worker
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      SECRET_KEY: ${SECRET_KEY}
-      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
-      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
-      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:contato@exemplo.invalid}
-    volumes:
-      - ./backend:/app
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   frontend:
     build: ./frontend
     restart: unless-stopped
     environment:
-      VITE_API_URL: http://localhost:8000
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
     volumes:
       - ./frontend:/app
       - /app/node_modules
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres_data:

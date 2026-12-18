@@ -12,9 +12,8 @@ App full stack de finanças para casais: cada pessoa tem login, as contas da cas
 ## Rodar localmente
 
 ```bash
-docker compose up -d --build
-docker compose run --rm backend alembic upgrade head
-docker compose exec backend python -m scripts.seed_demo   # dados fictícios
+docker compose up -d --build                                      # o serviço migrate roda alembic + seed (se vazio) antes da API
+docker compose exec backend python -m scripts.seed_demo --resetar   # recria os dados fictícios
 ```
 
 Nesta máquina (Windows) as portas padrão estão ocupadas: o `docker-compose.override.yml` local (fora do git) publica front em 5180, API em 8010 e Postgres em 5436, e o `.env` tem `CORS_ORIGINS=http://localhost:5180`.

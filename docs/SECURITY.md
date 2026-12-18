@@ -24,7 +24,7 @@ Cada controle abaixo indica onde está e como é verificado. A seção "Limites 
 ## Autenticação e sessão
 
 - Senhas com **bcrypt** (custo padrão 12), de 8 a 72 caracteres (o limite do bcrypt é validado, não truncado em silêncio).
-- **JWT HS256** com expiração de 30 min. `SECRET_KEY` vem do ambiente; em produção o app **não sobe** com chave curta (< 32) ou de exemplo (`test_operacao.py::test_producao_recusa_segredo_fraco`).
+- **JWT HS256** com expiração de 30 min. O token só vale com assinatura, `exp` e `sub` presentes, e com `sub` sendo um id inteiro plausível; o resto vira 401, nunca 500 (`test_token.py`). No login, senha acima de 72 bytes, o limite do bcrypt, é sempre recusada. `SECRET_KEY` vem do ambiente; em produção o app **não sobe** com chave curta (< 32) ou de exemplo (`test_operacao.py::test_producao_recusa_segredo_fraco`).
 - Login com erro genérico ("E-mail ou senha incorretos"), sem dizer qual dos dois.
 - **Token no `localStorage`**: escolha consciente. O service worker e a fila offline precisam anexar o token sem a página aberta. A defesa compensatória é a CSP (abaixo). O trade-off está no ADR 0008.
 - Excluir a conta exige a senha de novo (um token roubado não basta), e o token antigo deixa de valer porque o usuário não existe mais.
@@ -52,6 +52,7 @@ Cada controle abaixo indica onde está e como é verificado. A seção "Limites 
   - `style-src-attr 'unsafe-inline'`, exigido pelos `style={{}}` do React (estilo não executa código).
 
   Verificado no Chrome: nenhuma violação nas telas principais.
+- Em desenvolvimento, o Compose publica as portas só no loopback (`127.0.0.1`): nada fica exposto na rede local.
 - Mesma origem em produção: sem CORS aberto. Em desenvolvimento, CORS só para as origens de `CORS_ORIGINS`.
 - HTTPS e HSTS ficam a cargo do proxy na frente do container (Caddy, Traefik ou da plataforma). Ver `DEPLOYMENT.md`.
 - Documentação interativa da API desligada em produção, exceto com `DEMO=true`.

@@ -2,6 +2,7 @@
 
     python -m scripts.seed_demo            # cria (falha se o casal já existir)
     python -m scripts.seed_demo --resetar  # apaga o casal demo e recria (use num agendador para a demo pública)
+    python -m scripts.seed_demo --se-vazio # cria só se não houver usuários (usado pelo docker compose up)
 
 As datas são relativas a hoje: a demo nunca "envelhece". A senha vem de DEMO_SENHA (padrão: a da tela de login da demo).
 Nada aqui é dado real: nomes, estabelecimentos e valores são inventados.
@@ -55,6 +56,11 @@ def resetar() -> None:
         if lares:
             db.execute(text("DELETE FROM lares WHERE id = ANY(:ids)"), {"ids": list(lares)})
         db.commit()
+
+
+def ha_usuarios() -> bool:
+    with SessionLocal() as db:
+        return db.execute(text("SELECT 1 FROM usuarios LIMIT 1")).first() is not None
 
 
 def criar(hoje: date | None = None) -> dict:
@@ -182,8 +188,15 @@ def criar(hoje: date | None = None) -> dict:
     return {"meses": [f"{m:%Y-%m}" for m in meses], "lote": lote["id"], "status_lote": lote["status"]}
 
 
-if __name__ == "__main__":
-    if "--resetar" in sys.argv:
+def main(args: list[str]) -> None:
+    if "--se-vazio" in args and ha_usuarios():
+        print("O banco já tem usuários. Demo ignorada.")
+        return
+    if "--resetar" in args:
         resetar()
     resultado = criar()
     print(f"Demo criada: {EMAILS[0]} e {EMAILS[1]} · meses {', '.join(resultado['meses'])} · extrato #{resultado['lote']}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
